@@ -1,5 +1,7 @@
 # tenet
 
+**Live demo: [mctep.github.io/tenet](https://mctep.github.io/tenet/)**
+
 A prototype of a tool that shows a program **one level above its code**: modules, the requirements each
 module promises, where those promises live in the code — and how a change moves them.
 
