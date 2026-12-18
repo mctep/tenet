@@ -66,6 +66,10 @@ export function queueOf(s: Pick<WorkspaceState, 'requirements' | 'waiting' | 'pr
   return [...s.waiting, ...findingProposals(s.requirements, ME, TODAY)].filter((p) => !inPr.has(p.reqId))
 }
 
+/** Pace of the mock agents: slow enough to read each step as it happens. */
+const WRITE_MS = 2400
+const CHECK_MS = 1800
+
 export const useWorkspace = create<WorkspaceState>((set, get) => {
   const patchPr = (id: string, fn: (pr: PullRequest) => PullRequest) =>
     set((s) => ({ prs: s.prs.map((p) => (p.id === id ? fn(p) : p)) }))
@@ -102,9 +106,9 @@ export const useWorkspace = create<WorkspaceState>((set, get) => {
             ? { ...rev, phase: 'ready', step: rev.result.checks.length }
             : { ...rev, step: rev.step + 1 }
       patchPr(prId, (p) => ({ ...p, revisions: [...p.revisions.slice(0, -1), next] }))
-      if (next.phase !== 'ready') setTimeout(tick, next.phase === 'writing' ? 1100 : 650)
+      if (next.phase !== 'ready') setTimeout(tick, next.phase === 'writing' ? WRITE_MS : CHECK_MS)
     }
-    setTimeout(tick, 1100)
+    setTimeout(tick, WRITE_MS)
   }
 
   return {
