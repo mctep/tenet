@@ -267,7 +267,11 @@ function useEscapeZoomsOut() {
       else if (parts[0] === 'inbox' || parts[0] === 'pulls') navigate('/')
       else if (parts[0] === 'm') {
         const on = params.get('on')
-        navigate(on ? `/?on=${on}` : '/')
+        if (useUi.getState().mainView === 'map' && params.has('req') && !params.has('view')) {
+          // Opened from the module's map (or would have been): that map is one level out.
+          params.set('view', 'map')
+          navigate({ search: `?${params}` })
+        } else navigate(on ? `/?on=${on}` : '/')
       }
     }
     window.addEventListener('keydown', onKey)

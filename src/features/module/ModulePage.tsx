@@ -3,14 +3,22 @@ import { ArrowRight, FileCode2, GitBranch, Inbox, ListTree } from 'lucide-react'
 import { useEffect, useMemo } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router'
 import { latest } from '../../domain/merge'
-import { changedInOrder, changeFootprint, explainedShare, moduleEdges, type ModuleEdge } from '../../domain/model'
+import {
+  changedInOrder,
+  changeFootprint,
+  explainedShare,
+  moduleEdges,
+  type ModuleEdge,
+} from '../../domain/model'
 import type { ModuleId } from '../../domain/types'
 import { FILES, fileByPath } from '../../mocks/code'
 import { moduleById, MODULES } from '../../mocks/project'
 import { reqKey, useUi } from '../../store/ui'
 import { useProjectView } from '../../store/view'
 import { DiffCounts, Eyebrow, Kbd, Person } from '../../ui/primitives'
+import { ViewSwitch } from '../../ui/ViewSwitch'
 import { CodeView } from './CodeView'
+import { ModuleMap } from './ModuleMap'
 import { RequirementDetail } from './RequirementDetail'
 import { RequirementList } from './RequirementList'
 
@@ -23,7 +31,15 @@ export function ModulePage() {
   const [params, setParams] = useSearchParams()
   const view = useProjectView()
   const module = moduleById[moduleId as ModuleId]
-  const tab = params.get('view') === 'code' ? 'code' : 'requirements'
+  const mainView = useUi((s) => s.mainView)
+  const setMainView = useUi((s) => s.setMainView)
+  // `?view=` wins; a link to one requirement opens it to read; otherwise the module opens the way Main was looked at.
+  const asked = params.get('view')
+  const shown =
+    asked === 'code' || asked === 'map' || asked === 'list' ? asked : params.has('req') ? 'list' : mainView
+  useEffect(() => {
+    if (asked === 'map' || asked === 'list') setMainView(asked)
+  }, [asked, setMainView])
   const own = useMemo(
     () => (module ? view.requirements.filter((r) => r.module === module.id) : []),
     [view.requirements, module],
@@ -40,11 +56,10 @@ export function ModulePage() {
   )
   // Selection: the URL wins; then the requirement you last looked at here on this branch;
   // then, on a branch, the first one the change touches; then the first one.
+  // The map starts with nothing selected, so every arrow is visible.
+  const picked = own.find((r) => r.id === params.get('req'))
   const selected =
-    own.find((r) => r.id === params.get('req')) ??
-    own.find((r) => r.id === remembered) ??
-    changed[0] ??
-    own[0]
+    shown === 'map' ? picked : (picked ?? own.find((r) => r.id === remembered) ?? changed[0] ?? own[0])
   useEffect(() => {
     if (module) setLastModule(module.id)
   }, [module, setLastModule])
@@ -55,16 +70,24 @@ export function ModulePage() {
 
   const files = FILES.filter((f) => f.module === module.id)
   const share = explainedShare(files, view.requirements, fileByPath)
-  const setTab = (t: 'requirements' | 'code') => {
+  const show = (v: 'list' | 'map' | 'code') => {
     const next = new URLSearchParams(params)
-    if (t === 'code') next.set('view', 'code')
-    else next.delete('view')
+    next.set('view', v)
+    // The requirement you are on stays selected across list and map.
+    if (v !== 'code' && selected) next.set('req', selected.id)
     setParams(next)
   }
 
   return (
     <Flex direction="column" h={{ lg: 'calc(100dvh - 6.25rem - 2px)' }}>
-      <Box px={{ base: '4', md: '6' }} pt="5" pb="0" borderBottomWidth="1px" borderColor="border" flexShrink={0}>
+      <Box
+        px={{ base: '4', md: '6' }}
+        pt="5"
+        pb="0"
+        borderBottomWidth="1px"
+        borderColor="border"
+        flexShrink={0}
+      >
         <Flex gap="6" justify="space-between" align="flex-start" wrap="wrap">
           <Box minW="0" flex="1">
             <HStack gap="2" mb="1.5" color="fg.subtle">
@@ -88,16 +111,30 @@ export function ModulePage() {
         {view.change && <BranchBanner moduleId={module.id} />}
 
         <HStack gap="0" mt="4" role="tablist">
-          <Tab active={tab === 'requirements'} onClick={() => setTab('requirements')} icon={<ListTree size={14} />}>
+          <Tab
+            active={shown !== 'code'}
+            onClick={() => shown === 'code' && show(mainView)}
+            icon={<ListTree size={14} />}
+          >
             Requirements <Count>{own.length}</Count>
           </Tab>
-          <Tab active={tab === 'code'} onClick={() => setTab('code')} icon={<FileCode2 size={14} />}>
-            Code <Count>{files.length} files · {share.total ? Math.round((share.explained / share.total) * 100) : 0}% explained</Count>
+          <Tab active={shown === 'code'} onClick={() => show('code')} icon={<FileCode2 size={14} />}>
+            Code{' '}
+            <Count>
+              {files.length} files · {share.total ? Math.round((share.explained / share.total) * 100) : 0}%
+              explained
+            </Count>
           </Tab>
+          <Box flex="1" />
+          {shown !== 'code' && (
+            <ViewSwitch list={shown === 'list'} onChange={(list) => show(list ? 'list' : 'map')} />
+          )}
         </HStack>
       </Box>
 
-      {tab === 'requirements' ? (
+      {shown === 'map' ? (
+        <ModuleMap key={module.id} module={module} view={view} selected={selected?.id} changed={changed} />
+      ) : shown === 'list' ? (
         <Flex flex="1" minH="0" direction={{ base: 'column', lg: 'row' }}>
           <Box
             w={{ lg: '42%' }}
@@ -279,27 +316,34 @@ function BranchBanner({ moduleId }: { moduleId: ModuleId }) {
       <Text fontSize="sm">
         {pr ? (
           <>
-            On <Text as="span" fontFamily="mono">{pr.branch}</Text>
+            On{' '}
+            <Text as="span" fontFamily="mono">
+              {pr.branch}
+            </Text>
           </>
         ) : (
           'Main with the picked requests applied, no code yet'
         )}
         {f ? (
           <>
-            {' '}— {pr ? `${name} changes` : 'it changes'} this module: <DiffCounts {...f} />
+            {' '}
+            — {pr ? `${name} changes` : 'it changes'} this module: <DiffCounts {...f} />
             {f.conflicts > 0 && (
               <Text as="span" color="conflict.fg">
-                {' '}· {f.conflicts} conflict with main
+                {' '}
+                · {f.conflicts} conflict with main
               </Text>
             )}
             {f.unexplained > 0 && (
               <Text as="span" color="drift.fg">
-                {' '}· {f.unexplained} code change nobody asked for
+                {' '}
+                · {f.unexplained} code change nobody asked for
               </Text>
             )}
             {phase && phase !== 'ready' && (
               <Text as="span" color="fg.muted">
-                {' '}· agents at work
+                {' '}
+                · agents at work
               </Text>
             )}
           </>

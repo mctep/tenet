@@ -1,14 +1,5 @@
 import { Box, Button, Flex, HStack, Stack, Text } from '@chakra-ui/react'
-import {
-  AlertTriangle,
-  ArrowLeft,
-  ArrowRight,
-  CircleDashed,
-  GitPullRequestArrow,
-  List,
-  Network,
-  Swords,
-} from 'lucide-react'
+import { AlertTriangle, ArrowLeft, ArrowRight, CircleDashed, GitPullRequestArrow, Swords } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { latest } from '../../domain/merge'
@@ -32,6 +23,7 @@ import {
 } from '../../ui/primitives'
 import { PrStatus } from '../../ui/PrStatus'
 import { CellLegend } from '../../ui/ReqCells'
+import { ViewSwitch } from '../../ui/ViewSwitch'
 import { RequirementDetail } from '../module/RequirementDetail'
 import { RequirementList } from '../module/RequirementList'
 import { ModuleGraph } from './ModuleGraph'
@@ -229,36 +221,6 @@ function MapView({ view, viewSwitch }: { view: ProjectView; viewSwitch: React.Re
         </Box>
       </Box>
     </Flex>
-  )
-}
-
-/** List or map: the same main, as requirements to read or as modules leaning on each other. */
-function ViewSwitch({ list, onChange }: { list: boolean; onChange: (list: boolean) => void }) {
-  const item = (on: boolean, icon: React.ReactNode, label: string) => (
-    <HStack
-      as="button"
-      role="radio"
-      aria-checked={on === list}
-      gap="1.5"
-      px="2.5"
-      h="7"
-      borderRadius="l1"
-      fontSize="xs"
-      color={on === list ? 'fg' : 'fg.muted'}
-      bg={on === list ? 'bg.panel' : undefined}
-      boxShadow={on === list ? 'panel' : undefined}
-      _hover={{ color: 'fg' }}
-      onClick={() => onChange(on)}
-    >
-      {icon}
-      {label}
-    </HStack>
-  )
-  return (
-    <HStack gap="0" p="0.5" borderRadius="l2" bg="bg.muted" role="radiogroup" aria-label="View">
-      {item(true, <List size={13} />, 'List')}
-      {item(false, <Network size={13} />, 'Map')}
-    </HStack>
   )
 }
 

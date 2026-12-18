@@ -49,6 +49,9 @@ The top bar shows where you are (`kardz › Risk`, `kardz › PR-43`); <kbd>Esc<
    requirement, the code that implements it, tests, relations to other modules. The *Code* tab reads the
    module's files through its requirements: every range is labelled, and lines no requirement explains are
    hatched.
+   Opened from the map, it is a map too (`?view=map`): requirements framed by section, an arrow for each one that
+   relies on another, and other modules on the sides — on the left those that rely on this one, on the right those
+   it relies on.
 3. **Module with a change applied** (`#/m/risk?on=next`, `?on=PR-43`) — the same module with the picked requests
    or an open PR on top: added and modified requirements in place, word-level diffs, conflicts with main;
    <kbd>n</kbd>/<kbd>p</kbd> walk through what changed.
@@ -59,7 +62,8 @@ The branch switch next to the tabs (`main` / `picked requests` / `PR-43`) works 
 
 1. **Main.** Read the list with <kbd>↑</kbd>/<kbd>↓</kbd>, then switch to **Map**. Click a
    module: its dependencies stay lit, with arrows to what it relies on.
-   Arrow keys move between modules; <kbd>Enter</kbd> or a double-click opens one.
+   Arrow keys move between modules; <kbd>Enter</kbd> or a double-click opens one. Inside, the same map goes
+   on one level down: requirements by section, with arrows to each other and to other modules.
 2. **Inbox.** Two sessions wait: Maya's *instant delivery for returning buyers* and Jonas's
    *self-service refunds*, plus findings in main's code. Pick all of Maya's. RSK-6 relies on ACC-3, which an
    agent read from the code — confirm it in the same pull request. RSK-7 *“Orders from trusted buyers are never held”*
@@ -93,7 +97,7 @@ tests, unconfirmed and changed requirements are the only bright things on the ma
 of requirements the map should read as “mostly fine, look here”.
 
 **Module dependencies are derived, not drawn.** An edge exists because a requirement in one module relies on a
-requirement in another; the requirement's own page names both. A box-and-arrow diagram that someone draws goes
+requirement in another; the module's map shows both. A box-and-arrow diagram that someone draws goes
 stale on the first refactor; one derived from requirements can't. It also makes a change's
 architectural footprint visible: a new green edge means the change created a dependency.
 

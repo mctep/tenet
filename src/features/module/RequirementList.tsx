@@ -7,6 +7,7 @@ import type { ProjectView } from '../../store/view'
 import { useWorkspace } from '../../store/workspace'
 import { SentenceDiff } from '../../ui/Diff'
 import { CheckTag, Kbd, Person, ReqText, SourceMark, useBranchLink } from '../../ui/primitives'
+import { useRequirementKeys } from './useRequirementKeys'
 
 /**
  * Requirements by section: of one module, or of the whole program with a heading per module.
@@ -47,33 +48,7 @@ export function RequirementList({
     navigate({ search: `?${next}` }, { replace: true })
   }
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement
-      if (t.closest('input, textarea, [role=dialog]') || e.metaKey || e.ctrlKey) return
-      if ((e.key === 'n' || e.key === 'p') && changed.length) {
-        e.preventDefault()
-        const i = changed.findIndex((r) => r.id === selected)
-        const step = e.key === 'n' ? 1 : -1
-        // Not on a change yet: n starts from the first one, p from the last.
-        const next =
-          i < 0
-            ? changed[step > 0 ? 0 : changed.length - 1]
-            : changed[(i + step + changed.length) % changed.length]
-        select(next.id)
-        return
-      }
-      const down = e.key === 'ArrowDown'
-      const up = e.key === 'ArrowUp'
-      if (!down && !up) return
-      e.preventDefault()
-      const i = ordered.findIndex((r) => r.id === selected)
-      const next = ordered[Math.min(Math.max(i + (down ? 1 : -1), 0), ordered.length - 1)]
-      if (next) select(next.id)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  })
+  useRequirementKeys({ ordered, changed, selected, select })
 
   useEffect(() => {
     if (selected) rowRefs.current[selected]?.scrollIntoView({ block: 'nearest' })
