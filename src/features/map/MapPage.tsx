@@ -182,7 +182,7 @@ function MapView({ view, viewSwitch }: { view: ProjectView; viewSwitch: React.Re
             about={
               view.change
                 ? 'Modules it touches stay lit. Green lines are dependencies it creates.'
-                : `${MODULES.length} modules, ${view.requirements.length} requirements. Lines join modules whose requirements rely on each other. Click a module to see which way; click a line to see which requirements.`
+                : `${MODULES.length} modules, ${view.requirements.length} requirements. Lines join modules whose requirements rely on each other. Click a module to see which way.`
             }
           >
             <HStack

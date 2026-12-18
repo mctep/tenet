@@ -57,8 +57,8 @@ The branch switch next to the tabs (`main` / `picked requests` / `PR-43`) works 
 
 ## Demo (≈5 minutes)
 
-1. **Main.** Read the list with <kbd>↑</kbd>/<kbd>↓</kbd>, then switch to **Map**. Click a module: its dependencies stay lit, with arrows to what it relies on. Click a line
-   between modules: it lists *which* requirements make the dependency, each a link to the requirement.
+1. **Main.** Read the list with <kbd>↑</kbd>/<kbd>↓</kbd>, then switch to **Map**. Click a
+   module: its dependencies stay lit, with arrows to what it relies on.
    Arrow keys move between modules; <kbd>Enter</kbd> or a double-click opens one.
 2. **Inbox.** Two sessions wait: Maya's *instant delivery for returning buyers* and Jonas's
    *self-service refunds*, plus findings in main's code. Pick all of Maya's. RSK-6 relies on ACC-3, which an
@@ -93,8 +93,8 @@ tests, unconfirmed and changed requirements are the only bright things on the ma
 of requirements the map should read as “mostly fine, look here”.
 
 **Module dependencies are derived, not drawn.** An edge exists because a requirement in one module relies on a
-requirement in another, and hovering it says which. A box-and-arrow diagram that someone draws goes stale on
-the first refactor; one derived from requirements can't, and it can explain itself. It also makes a change's
+requirement in another; the requirement's own page names both. A box-and-arrow diagram that someone draws goes
+stale on the first refactor; one derived from requirements can't. It also makes a change's
 architectural footprint visible: a new green edge means the change created a dependency.
 
 **A cell per requirement, not a number per module.** A count says “8 requirements”; a row of cells says

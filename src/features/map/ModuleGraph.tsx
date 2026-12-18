@@ -1,11 +1,11 @@
-import { Box, HStack, IconButton, Text } from '@chakra-ui/react'
-import { AlertTriangle, ArrowRight, CircleDashed, Swords, X } from 'lucide-react'
+import { Box, HStack, Text } from '@chakra-ui/react'
+import { AlertTriangle, ArrowRight, CircleDashed, Swords } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { changeFootprint, explainedShare, moduleEdges, moduleHealth, type ModuleEdge } from '../../domain/model'
 import type { Module, ModuleId } from '../../domain/types'
 import { FILES, fileByPath } from '../../mocks/code'
-import { moduleById, MODULES } from '../../mocks/project'
+import { MODULES } from '../../mocks/project'
 import { useUi } from '../../store/ui'
 import type { ProjectView } from '../../store/view'
 import { DiffCounts, Person } from '../../ui/primitives'
@@ -15,8 +15,7 @@ type Rect = { x: number; y: number; w: number; h: number }
 
 /**
  * Architecture map. Modules sit in dependency layers (top relies on bottom); edges are derived from
- * requirements that rely on requirements in another module, so every line on the map has a reason
- * you can read. With a change selected, untouched modules step back and the change's footprint stays lit.
+ * requirements that rely on requirements in another module. With a change selected, untouched modules step back and the change's footprint stays lit.
  */
 export function ModuleGraph({
   view,
@@ -38,25 +37,22 @@ export function ModuleGraph({
   const box = useRef<HTMLDivElement>(null)
   const cards = useRef<Partial<Record<ModuleId, HTMLAnchorElement | null>>>({})
   const [rects, setRects] = useState<Partial<Record<ModuleId, Rect>>>({})
-  const [hoverEdge, setHoverEdge] = useState<string | null>(null)
-  // A click selects a module (its dependencies stay lit with arrows) and pins a line (its pairs of
-  // requirements, as links). Opening a module is a double-click or Enter: a click is for looking.
+  // A click selects a module (its dependencies stay lit, with arrows). Opening a module is a
+  // double-click or Enter: a click is for looking.
   const [selected, setSelected] = useState<ModuleId | null>(null)
-  const [pinnedEdge, setPinnedEdge] = useState<string | null>(null)
   const focus = selected ?? hoverModule
   const navigate = useNavigate()
 
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => {
-      if (e.key !== 'Escape' || (!selected && !pinnedEdge)) return
+      if (e.key !== 'Escape' || !selected) return
       e.preventDefault()
       setSelected(null)
-      setPinnedEdge(null)
       ;(document.activeElement as HTMLElement | null)?.blur()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [selected, pinnedEdge])
+  }, [selected])
 
   const measure = useCallback(() => {
     const root = box.current?.getBoundingClientRect()
@@ -126,9 +122,8 @@ export function ModuleGraph({
       position="relative"
       onClick={(e) => {
         const t = e.target as Element
-        if (t.closest('a, [data-edge], [data-edge-panel]')) return
+        if (t.closest('a')) return
         setSelected(null)
-        setPinnedEdge(null)
         ;(document.activeElement as HTMLElement | null)?.blur()
       }}
       css={{
@@ -164,106 +159,22 @@ export function ModuleGraph({
           const kind = isNew ? 'new' : lit ? 'lit' : 'muted'
           const d = edgePath(a, b)
           return (
-            <g
+            <path
               key={key}
-              data-edge
-              style={{ pointerEvents: 'auto', cursor: 'pointer' }}
-              onMouseEnter={() => setHoverEdge(key)}
-              onMouseLeave={() => setHoverEdge(null)}
-              onClick={() => setPinnedEdge(pinnedEdge === key ? null : key)}
-            >
-              <path d={d} stroke="transparent" strokeWidth={14} fill="none" />
-              <path
-                d={d}
-                fill="none"
-                stroke={`var(--edge-${kind})`}
-                strokeWidth={lit || hoverEdge === key || pinnedEdge === key ? 1.75 : 1.25}
-                strokeDasharray={lit || hoverEdge === key || pinnedEdge === key ? undefined : '4 4'}
-                // Direction only matters once you ask about one module: then it says who relies on whom.
-                markerEnd={focus && lit ? `url(#arrow-${kind})` : undefined}
-                markerStart={focus && lit && back ? `url(#arrow-${kind})` : undefined}
-                opacity={dimmed ? 0.25 : 1}
-                style={{ transition: 'opacity 150ms' }}
-              />
-            </g>
+              d={d}
+              fill="none"
+              stroke={`var(--edge-${kind})`}
+              strokeWidth={lit ? 1.75 : 1.25}
+              strokeDasharray={lit ? undefined : '4 4'}
+              // Direction only matters once you ask about one module: then it says who relies on whom.
+              markerEnd={focus && lit ? `url(#arrow-${kind})` : undefined}
+              markerStart={focus && lit && back ? `url(#arrow-${kind})` : undefined}
+              opacity={dimmed ? 0.25 : 1}
+              style={{ transition: 'opacity 150ms' }}
+            />
           )
         })}
       </svg>
-
-      {/* Edge reason: which requirements make this dependency. Hover shows it; a click pins it with links. */}
-      {(pinnedEdge ?? hoverEdge) && (() => {
-        const key = pinnedEdge ?? hoverEdge
-        const e = edges.find((x) => edgeKey(x) === key)
-        const a = e && rects[e.from]
-        const b = e && rects[e.to]
-        if (!e || !a || !b) return null
-        const pinned = pinnedEdge === key
-        const [mx, my] = midpoint(a, b)
-        const sides = [e, reverseOf(edges, e)].filter((x) => x !== undefined)
-        const byId = new Map(requirements.map((r) => [r.id, r]))
-        const reqLink = (id: string) => {
-          const r = byId.get(id)
-          return r ? `/m/${r.module}${q ? `${q}&` : '?'}req=${id}` : '#'
-        }
-        return (
-          <Box
-            data-edge-panel
-            position="absolute"
-            left={`${mx}px`}
-            top={`${my}px`}
-            transform="translate(-50%, -50%)"
-            zIndex={3}
-            bg="bg.panel"
-            borderWidth="1px"
-            borderColor="border.emphasized"
-            borderRadius="l2"
-            boxShadow="pop"
-            px={pinned ? '3' : '2.5'}
-            py={pinned ? '2.5' : '1.5'}
-            w={pinned ? '24rem' : undefined}
-            maxW="calc(100vw - 4rem)"
-            pointerEvents={pinned ? 'auto' : 'none'}
-          >
-            {pinned && (
-              <HStack justify="space-between" mb="1.5">
-                <Text fontSize="xs" fontWeight="600">
-                  {moduleById[e.from].name} {sides.length > 1 ? '↔' : '→'} {moduleById[e.to].name}
-                </Text>
-                <IconButton size="2xs" variant="ghost" aria-label="Close" onClick={() => setPinnedEdge(null)}>
-                  <X size={12} />
-                </IconButton>
-              </HStack>
-            )}
-            {sides.map((side, i) => (
-              <Box key={edgeKey(side)} mt={i ? '2' : 0}>
-                <Text fontSize="2xs" color="fg.subtle" mb="0.5">
-                  {moduleById[side.from].name} relies on {moduleById[side.to].name} because
-                </Text>
-                {side.because.map((p) =>
-                  pinned ? (
-                    <Box key={p.from + p.to} py="1" borderTopWidth={0}>
-                      <PairLine id={p.from} text={byId.get(p.from)?.text} to={reqLink(p.from)} />
-                      <Text fontSize="2xs" color="fg.subtle" ps="1" lineHeight="1.4">
-                        relies on
-                      </Text>
-                      <PairLine id={p.to} text={byId.get(p.to)?.text} to={reqLink(p.to)} />
-                    </Box>
-                  ) : (
-                    <Text key={p.from + p.to} textStyle="monoSm" whiteSpace="nowrap">
-                      {p.from} → {p.to}
-                    </Text>
-                  ),
-                )}
-              </Box>
-            ))}
-            {!pinned && (
-              <Text fontSize="2xs" color="fg.subtle" mt="1">
-                Click to open the requirements
-              </Text>
-            )}
-          </Box>
-        )
-      })()}
 
       <Box
         display="grid"
@@ -313,10 +224,7 @@ export function ModuleGraph({
               // Keyboard focus looks like selection: one frame on the card's own border, not a second ring around it.
               _focusVisible={{ outline: 'none', borderColor: 'brand.solid', boxShadow: '0 0 0 1px var(--chakra-colors-brand-solid)' }}
               // Selection is focus: a click and the arrow keys land on the same card the same way.
-              onFocus={() => {
-                setSelected(m.id)
-                if (selectedRef.current !== m.id) setPinnedEdge(null)
-              }}
+              onFocus={() => setSelected(m.id)}
             >
              <Link
               to={`/m/${m.id}${q}`}
@@ -329,7 +237,6 @@ export function ModuleGraph({
                 // Keyboard Enter (detail 0) and modified clicks open the module as before.
                 if (e.detail === 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
                 e.preventDefault()
-                setPinnedEdge(null)
                 setSelected(m.id)
                 e.currentTarget.focus()
               }}
@@ -461,35 +368,4 @@ function edgePath(a: Rect, b: Rect) {
   const nx = -(y2 - y1) / (len || 1)
   const ny = (x2 - x1) / (len || 1)
   return `M${x1},${y1} Q${mx + nx * k},${my + ny * k} ${x2},${y2}`
-}
-
-/** One requirement of a dependency pair: id and sentence, both a way into the module at that requirement. */
-function PairLine({ id, text, to }: { id: string; text?: string; to: string }) {
-  return (
-    <Link to={to}>
-      <HStack
-        gap="2"
-        align="baseline"
-        px="1"
-        py="0.5"
-        borderRadius="l1"
-        _hover={{ bg: 'bg.muted' }}
-      >
-        <Text textStyle="monoSm" color="brand.fg" flexShrink={0}>
-          {id}
-        </Text>
-        <Text fontSize="xs" lineClamp={2}>
-          {text}
-        </Text>
-      </HStack>
-    </Link>
-  )
-}
-
-function midpoint(a: Rect, b: Rect): [number, number] {
-  const [ax, ay] = center(a)
-  const [bx, by] = center(b)
-  const [x1, y1] = exitPoint(a, bx, by)
-  const [x2, y2] = exitPoint(b, ax, ay)
-  return [(x1 + x2) / 2, (y1 + y2) / 2]
 }
