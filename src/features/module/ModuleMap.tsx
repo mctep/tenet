@@ -263,7 +263,8 @@ export function ModuleMap({
                             {r.check !== 'verified' && <CheckTag check={r.check} />}
                             {active && (
                               <HStack asChild gap="1" fontSize="xs" color="fg.muted" _hover={{ color: 'fg' }}>
-                                <Link to={href(r.id)}>
+                                {/* The card's own click would select it again and undo the navigation. */}
+                                <Link to={href(r.id)} onClick={(e) => e.stopPropagation()}>
                                   Open <ArrowRight size={12} />
                                 </Link>
                               </HStack>
