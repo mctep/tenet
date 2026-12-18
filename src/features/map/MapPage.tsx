@@ -54,12 +54,26 @@ export function MapPage() {
   )
 }
 
-function Heading({ view, about, children }: { view: ProjectView; about: string; children: React.ReactNode }) {
+/** Same place in both views, so the List / Map switch stays under the pointer when you flip it. */
+function Heading({
+  view,
+  about,
+  viewSwitch,
+  children,
+}: {
+  view: ProjectView
+  about: string
+  viewSwitch: React.ReactNode
+  children?: React.ReactNode
+}) {
   return (
     <>
-      <Eyebrow mb="2">
-        {PROJECT.repo} · {view.pr ? view.pr.branch : view.change ? 'main + picked requests' : PROJECT.main}
-      </Eyebrow>
+      <HStack gap="4" mb="2" wrap="wrap">
+        <Eyebrow>
+          {PROJECT.repo} · {view.pr ? view.pr.branch : view.change ? 'main + picked requests' : PROJECT.main}
+        </Eyebrow>
+        {viewSwitch}
+      </HStack>
       <HStack justify="space-between" align="flex-end" gap="4" wrap="wrap">
         <Box>
           <Text as="h1" textStyle="h1">
@@ -69,7 +83,7 @@ function Heading({ view, about, children }: { view: ProjectView; about: string; 
             {about}
           </Text>
         </Box>
-        <HStack gap="3">{children}</HStack>
+        {children}
       </HStack>
     </>
   )
@@ -106,9 +120,8 @@ function ListView({ view, viewSwitch }: { view: ProjectView; viewSwitch: React.R
               ? 'Every requirement, with the change applied in place.'
               : `${MODULES.length} modules, ${view.requirements.length} requirements. Pick one to see who asked for it and where it is in the code.`
           }
-        >
-          {viewSwitch}
-        </Heading>
+          viewSwitch={viewSwitch}
+        />
       </Box>
       <Flex flex="1" minH="0" direction={{ base: 'column', lg: 'row' }}>
         <Box
@@ -164,7 +177,9 @@ function MapView({ view, viewSwitch }: { view: ProjectView; viewSwitch: React.Re
       <Box
         flex="1"
         minW="0"
-        p={{ base: '4', md: '6', xl: '8' }}
+        px={{ base: '4', md: '6' }}
+        pt="5"
+        pb="8"
         bgImage="radial-gradient(circle, {colors.border} 0.75px, transparent 0.75px)"
         bgSize="18px 18px"
       >
@@ -176,6 +191,7 @@ function MapView({ view, viewSwitch }: { view: ProjectView; viewSwitch: React.Re
                 ? 'Modules it touches stay lit. Green lines are dependencies it creates.'
                 : `${MODULES.length} modules, ${view.requirements.length} requirements. Lines join modules whose requirements rely on each other. Click a module to see which way.`
             }
+            viewSwitch={viewSwitch}
           >
             <HStack
               gap="3"
@@ -198,7 +214,6 @@ function MapView({ view, viewSwitch }: { view: ProjectView; viewSwitch: React.Re
                 <Text>or double-click to open</Text>
               </HStack>
             </HStack>
-            {viewSwitch}
           </Heading>
         </Box>
         <ModuleGraph view={view} focus={focus} onFocus={setFocus} />
