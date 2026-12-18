@@ -46,7 +46,7 @@ The top bar shows where you are (`kardz › Risk`, `kardz › PR-43`); <kbd>Esc<
    explains. The list reads like a module's: requirements by section, the picked one on the right, and until you
    pick one, what is going on with main.
 2. **Module** (`#/m/risk`) — what the module promises (requirements by section), who stands behind each
-   requirement, the code that implements it, tests, relations to other modules. The *Code* tab reads the
+   requirement, the code that implements it, tests, what relies on what. The *Code* tab reads the
    module's files through its requirements: every range is labelled, and lines no requirement explains are
    hatched.
    Opened from the map, it is a map too (`?view=map`): requirements framed by section, an arrow for each one that

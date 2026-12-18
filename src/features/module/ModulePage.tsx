@@ -1,18 +1,12 @@
-import { Box, Button, Flex, HStack, Stack, Text } from '@chakra-ui/react'
+import { Box, Button, Flex, HStack, Text } from '@chakra-ui/react'
 import { ArrowRight, FileCode2, GitBranch, Inbox, ListTree } from 'lucide-react'
 import { useEffect, useMemo } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router'
 import { latest } from '../../domain/merge'
-import {
-  changedInOrder,
-  changeFootprint,
-  explainedShare,
-  moduleEdges,
-  type ModuleEdge,
-} from '../../domain/model'
+import { changedInOrder, changeFootprint, explainedShare } from '../../domain/model'
 import type { ModuleId } from '../../domain/types'
 import { FILES, fileByPath } from '../../mocks/code'
-import { moduleById, MODULES } from '../../mocks/project'
+import { moduleById } from '../../mocks/project'
 import { reqKey, useUi } from '../../store/ui'
 import { useProjectView } from '../../store/view'
 import { DiffCounts, Eyebrow, Kbd, Person } from '../../ui/primitives'
@@ -24,7 +18,7 @@ import { RequirementList } from './RequirementList'
 
 /**
  * Zoom level 2: one module. What it promises (requirements), where that is in the code,
- * who it relies on and who relies on it. With `?on=next` or `?on=PR-43` it becomes zoom level 3: the module's diff.
+ * and, on its map, who it relies on and who relies on it. With `?on=next` or `?on=PR-43` it becomes zoom level 3: the module's diff.
  */
 export function ModulePage() {
   const { moduleId } = useParams()
@@ -44,7 +38,6 @@ export function ModulePage() {
     () => (module ? view.requirements.filter((r) => r.module === module.id) : []),
     [view.requirements, module],
   )
-  const edges = useMemo(() => moduleEdges(view.requirements), [view.requirements])
   const setLastModule = useUi((s) => s.setLastModule)
   const rememberReq = useUi((s) => s.rememberReq)
   const branch = view.change?.id
@@ -88,25 +81,17 @@ export function ModulePage() {
         borderColor="border"
         flexShrink={0}
       >
-        <Flex gap="6" justify="space-between" align="flex-start" wrap="wrap">
-          <Box minW="0" flex="1">
-            <HStack gap="2" mb="1.5" color="fg.subtle">
-              <Eyebrow>{module.path}</Eyebrow>
-              <Text fontSize="xs">·</Text>
-              <Person name={module.owner} fontSize="xs" />
-            </HStack>
-            <Text as="h1" textStyle="h1">
-              {module.name}
-            </Text>
-            <Text color="fg.muted" textStyle="body" mt="1" maxW="40rem">
-              {module.summary}
-            </Text>
-          </Box>
-          <HStack gap="6" align="flex-start">
-            <Dependencies module={module.id} edges={edges} />
-            <MiniMap current={module.id} />
-          </HStack>
-        </Flex>
+        <HStack gap="2" mb="1.5" color="fg.subtle">
+          <Eyebrow>{module.path}</Eyebrow>
+          <Text fontSize="xs">·</Text>
+          <Person name={module.owner} fontSize="xs" />
+        </HStack>
+        <Text as="h1" textStyle="h1">
+          {module.name}
+        </Text>
+        <Text color="fg.muted" textStyle="body" mt="1" maxW="40rem">
+          {module.summary}
+        </Text>
 
         {view.change && <BranchBanner moduleId={module.id} />}
 
@@ -204,93 +189,6 @@ const Count = ({ children }: { children: React.ReactNode }) => (
     {children}
   </Text>
 )
-
-/** Who this module relies on and who relies on it — each with the number of requirements behind the link. */
-function Dependencies({ module, edges }: { module: ModuleId; edges: ModuleEdge[] }) {
-  const [params] = useSearchParams()
-  const on = params.get('on')
-  const out = edges.filter((e) => e.from === module)
-  const inc = edges.filter((e) => e.to === module)
-  const row = (label: string, list: ModuleEdge[], pick: (e: ModuleEdge) => ModuleId) => (
-    <HStack gap="2" align="baseline">
-      <Text fontSize="xs" color="fg.subtle" w="5.5rem" flexShrink={0}>
-        {label}
-      </Text>
-      <HStack gap="1.5" wrap="wrap">
-        {!list.length && (
-          <Text fontSize="xs" color="fg.subtle">
-            nothing
-          </Text>
-        )}
-        {list.map((e) => {
-          const m = moduleById[pick(e)]
-          return (
-            <Text
-              key={m.id}
-              asChild
-              fontSize="xs"
-              px="1.5"
-              borderRadius="l1"
-              borderWidth="1px"
-              borderColor="border"
-              color="fg.muted"
-              _hover={{ color: 'fg', borderColor: 'border.emphasized' }}
-              title={e.because.map((b) => `${b.from} → ${b.to}`).join('\n')}
-            >
-              <Link to={`/m/${m.id}${on ? `?on=${on}` : ''}`}>
-                {m.name}{' '}
-                <Text as="span" fontFamily="mono" color="fg.subtle">
-                  {e.because.length}
-                </Text>
-              </Link>
-            </Text>
-          )
-        })}
-      </HStack>
-    </HStack>
-  )
-  return (
-    <Stack gap="1.5" display={{ base: 'none', md: 'flex' }} pt="1">
-      {row('Relies on', out, (e) => e.to)}
-      {row('Relied on by', inc, (e) => e.from)}
-    </Stack>
-  )
-}
-
-/** Where this module sits on the architecture map. Click a dot to move sideways. */
-function MiniMap({ current }: { current: ModuleId }) {
-  const [params] = useSearchParams()
-  const on = params.get('on')
-  const fp = useProjectView().change
-  const touched = fp ? changeFootprint(fp) : null
-  return (
-    <Box
-      display={{ base: 'none', md: 'grid' }}
-      gridTemplateColumns="repeat(3, 1.5rem)"
-      gridTemplateRows="repeat(3, 1rem)"
-      gap="1"
-      p="1.5"
-      borderRadius="l2"
-      borderWidth="1px"
-      borderColor="border"
-      aria-label="Position on the map"
-    >
-      {MODULES.map((m) => (
-        <Box
-          key={m.id}
-          asChild
-          gridColumn={m.pos.col + 1}
-          gridRow={m.pos.row + 1}
-          borderRadius="1px"
-          bg={m.id === current ? 'brand.solid' : touched?.has(m.id) ? 'fg.subtle' : 'bg.emphasized'}
-          _hover={{ bg: m.id === current ? 'brand.solid' : 'fg.muted' }}
-        >
-          <Link to={`/m/${m.id}${on ? `?on=${on}` : ''}`} title={m.name} aria-label={m.name} />
-        </Box>
-      ))}
-    </Box>
-  )
-}
 
 /** On the next merge or a PR: this module's part of it, and the way to where it is decided. */
 function BranchBanner({ moduleId }: { moduleId: ModuleId }) {
