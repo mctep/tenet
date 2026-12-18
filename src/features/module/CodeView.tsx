@@ -1,5 +1,5 @@
 import { Box, Flex, HStack, Stack, Text } from '@chakra-ui/react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { Tooltip } from '../../components/ui/tooltip'
 import { explainedShare, isMeaningfulLine, lineOwners } from '../../domain/model'
@@ -21,6 +21,7 @@ export function CodeView({ module, files, view }: { module: Module; files: Sourc
   const setFile = (p: string) => {
     const next = new URLSearchParams(params)
     next.set('file', p)
+    next.delete('line')
     setParams(next, { replace: true })
   }
 
@@ -84,11 +85,19 @@ function AnnotatedFile({ file, view, highlight }: { file: SourceFile; view: Proj
   const ids = [...new Set(owners.flat())]
   const color = (id: string) => PALETTE[ids.indexOf(id) % PALETTE.length]
   const lit = hover ?? highlight
+  // Opened by a link to a place in the file: bring that line, or the requirement's first line, into view.
+  const line = Number(params.get('line')) || null
+  const target = line ?? owners.findIndex((own) => !!highlight && own.includes(highlight)) + 1
+  const targetRow = useRef<HTMLTableRowElement>(null)
+  useEffect(() => {
+    targetRow.current?.scrollIntoView({ block: 'center' })
+  }, [file.path, target])
 
   const open = (id: string) => {
     const next = new URLSearchParams(params)
     next.delete('view')
     next.delete('file')
+    next.delete('line')
     next.set('req', id)
     navigate({ search: `?${next}` })
   }
@@ -119,7 +128,9 @@ function AnnotatedFile({ file, view, highlight }: { file: SourceFile; view: Proj
               <Box
                 as="tr"
                 key={i}
-                bg={isLit ? 'bg.selected' : undefined}
+                ref={i + 1 === target ? targetRow : undefined}
+                bg={isLit || i + 1 === line ? 'bg.selected' : undefined}
+                boxShadow={i + 1 === line ? 'inset 2px 0 0 var(--chakra-colors-brand-solid)' : undefined}
                 onMouseEnter={() => own.length && setHover(own[0])}
                 onMouseLeave={() => setHover(null)}
               >

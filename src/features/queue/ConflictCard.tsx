@@ -4,6 +4,7 @@ import { useState } from 'react'
 import type { ConflictResolution, Proposal, SemanticConflict, Source } from '../../domain/types'
 import { moduleById } from '../../mocks/project'
 import { useWorkspace } from '../../store/workspace'
+import { CodeText } from '../../ui/CodeText'
 import { SentenceDiff } from '../../ui/Diff'
 import { ago, fmtDate } from '../../ui/format'
 import { Person, ReqText } from '../../ui/primitives'
@@ -98,7 +99,7 @@ export function ConflictCard({ conflict, ours: oursChange }: { conflict: Semanti
         </Text>
         <Text fontSize="xs" color="fg.subtle" mt="1.5">
           No code is written yet, and that is the point. If agents implemented both, two if-statements in{' '}
-          <code>src/risk/hold.ts</code> would decide by their order, and tests for each would pass. Decide it here, in words.
+          <CodeText as="span" text="src/risk/hold.ts" /> would decide by their order, and tests for each would pass. Decide it here, in words.
         </Text>
       </Box>
 

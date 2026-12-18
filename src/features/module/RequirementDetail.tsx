@@ -10,6 +10,7 @@ import { DESCRIBE_PR, moduleById, sessionById } from '../../mocks/project'
 import type { ProjectView } from '../../store/view'
 import { useQueue, useWorkspace } from '../../store/workspace'
 import { CodeExcerpt } from '../../ui/Code'
+import { CodeText } from '../../ui/CodeText'
 import { HunkView, SentenceDiff } from '../../ui/Diff'
 import { IntentText } from '../../ui/Intent'
 import { ago, fmtDate } from '../../ui/format'
@@ -319,7 +320,7 @@ function SourceBlock({ id, source, canConfirm }: { id: string; source: Source; c
             : `inferred this ${fmtDate(source.at)}. Nobody has confirmed it is intended.`}
         </Text>
       </HStack>
-      <ReqText text={source.basis} fontSize="sm" color="fg.muted" />
+      <CodeText text={source.basis} req={id} fontSize="sm" color="fg.muted" />
       {source.describedIn === DESCRIBE_PR.id && (
         <HStack mt="2" gap="1.5" fontSize="xs" color="fg.subtle" align="flex-start">
           <Box flexShrink={0} pt="0.5">

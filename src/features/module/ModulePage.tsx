@@ -66,6 +66,7 @@ export function ModulePage() {
   const show = (v: 'list' | 'map' | 'code') => {
     const next = new URLSearchParams(params)
     next.set('view', v)
+    next.delete('line')
     // The requirement you are on stays selected across list and map.
     if (v !== 'code' && selected) next.set('req', selected.id)
     setParams(next)

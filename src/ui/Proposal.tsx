@@ -1,6 +1,7 @@
 import { Box, chakra, HStack, Text } from '@chakra-ui/react'
 import { Check, CircleDashed, Lock } from 'lucide-react'
 import type { ProposalKind, Source } from '../domain/types'
+import { CodeText } from './CodeText'
 import { Person } from './primitives'
 
 const KIND: Record<ProposalKind | 'reworded', { label: string; palette: string }> = {
@@ -91,9 +92,7 @@ export function SourceLine({ source }: { source: Source }) {
           <Text as="span" fontWeight="500">
             {source.describedIn ? 'Read from code already on main.' : 'Nobody asked for this.'}{' '}
           </Text>
-          <Text as="span" color="fg.muted">
-            {source.basis}
-          </Text>
+          <CodeText as="span" text={source.basis} color="fg.muted" />
         </Text>
       </HStack>
     )
