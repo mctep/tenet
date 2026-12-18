@@ -1,5 +1,13 @@
 import { Box, Button, Flex, HStack, Stack, Text } from '@chakra-ui/react'
-import { AlertTriangle, ArrowLeft, ArrowRight, CircleDashed, GitPullRequestArrow, Swords } from 'lucide-react'
+import {
+  AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
+  CircleDashed,
+  FlaskConicalOff,
+  GitPullRequestArrow,
+  Swords,
+} from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { latest } from '../../domain/merge'
@@ -356,7 +364,8 @@ function MainPanel() {
             right={() => <SourceMark kind="inferred" />}
           />
           <Issue
-            icon={<CircleDashed size={14} />}
+            // Not dashed: dashed means an agent guessed, and these were decided by people.
+            icon={<FlaskConicalOff size={14} />}
             palette="untested"
             title={`${untested.length} decided by people, but no test proves them`}
             ids={untested.map((r) => r.id)}
