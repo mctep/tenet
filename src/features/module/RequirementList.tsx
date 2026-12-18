@@ -183,7 +183,7 @@ export function RequirementList({
                         </Box>
                         <Box flex="1" minW="0">
                           <HStack gap="2" mb="0.5">
-                            <Text textStyle="monoSm" color={active ? 'fg' : 'fg.subtle'}>
+                            <Text textStyle="monoSm" fontWeight="500" color={active ? 'fg' : 'fg.muted'}>
                               {r.id}
                             </Text>
                             {mark && (
