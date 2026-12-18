@@ -8,7 +8,7 @@ import { AppShell } from './layout/AppShell'
 
 /**
  * Routes (HashRouter). One project at different zoom levels, and the way changes reach it:
- *   #/              Main: main as it is, as a list or a map (?view=map, ?req=ID; ?on=next previews picked requests, ?on=PR-43 a PR)
+ *   #/              Requirements: main as it is, as a list or a map (?view=map, ?req=ID; ?on=next previews picked requests, ?on=PR-43 a PR)
  *   #/m/:moduleId   One module: requirements and code (?req=ID, ?view=list|map|code, ?file=path, ?on=…)
  *   #/inbox         What people asked for and what was found in main's code, checked against main, to pick from
  *   #/pulls         Pull requests: open and merged

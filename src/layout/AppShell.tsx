@@ -1,5 +1,5 @@
 import { Box, Flex, HStack, Text } from '@chakra-ui/react'
-import { Boxes, ChevronRight, GitBranch, GitPullRequest, Inbox, Search } from 'lucide-react'
+import { ChevronRight, GitBranch, GitPullRequest, Inbox, ListTree, Search } from 'lucide-react'
 import { useEffect } from 'react'
 import { Link, Outlet, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { ColorModeButton } from '../components/ui/color-mode'
@@ -119,7 +119,7 @@ function Breadcrumbs() {
 }
 
 /**
- * Repository tabs, as on a code host: Main is main as it is (list or map), Inbox is what people asked for
+ * Repository tabs, as on a code host: Requirements is main as it is (list or map), Inbox is what people asked for
  * and what was found in the code, waiting to be picked, Pull requests is what agents built from the picks.
  */
 function RepoTabs() {
@@ -129,7 +129,7 @@ function RepoTabs() {
   const path = location.pathname
   const waiting = new Set(q.all.map((p) => p.reqId)).size
   const tabs = [
-    { to: '/', label: 'Main', icon: <Boxes size={15} />, active: path === '/' || path.startsWith('/m/'), count: null },
+    { to: '/', label: 'Requirements', icon: <ListTree size={15} />, active: path === '/' || path.startsWith('/m/'), count: null },
     { to: '/inbox', label: 'Inbox', icon: <Inbox size={15} />, active: path === '/inbox', count: waiting },
     {
       to: '/pulls',
@@ -260,7 +260,7 @@ function useEscapeZoomsOut() {
       const params = new URLSearchParams(location.search)
       const parts = location.pathname.split('/').filter(Boolean)
       if (!parts.length && params.has('req')) {
-        // Main's list: a requirement is open next to it; close it.
+        // The Requirements list: a requirement is open next to it; close it.
         params.delete('req')
         navigate({ search: `?${params}` })
       } else if (parts[0] === 'pr') navigate('/pulls')

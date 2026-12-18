@@ -33,7 +33,7 @@ export function ModulePage() {
   const module = moduleById[moduleId as ModuleId]
   const mainView = useUi((s) => s.mainView)
   const setMainView = useUi((s) => s.setMainView)
-  // `?view=` wins; a link to one requirement opens it to read; otherwise the module opens the way Main was looked at.
+  // `?view=` wins; a link to one requirement opens it to read; otherwise the module opens the way Requirements was looked at.
   const asked = params.get('view')
   const shown =
     asked === 'code' || asked === 'map' || asked === 'list' ? asked : params.has('req') ? 'list' : mainView
@@ -151,7 +151,7 @@ export function ModulePage() {
               selected={selected?.id}
               changed={changed}
               label={`${module.name} requirements`}
-              escTo="back to main"
+              escTo="all requirements"
             />
           </Box>
           <Box flex="1" minW="0" overflowY="auto">

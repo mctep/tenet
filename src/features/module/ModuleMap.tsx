@@ -343,7 +343,7 @@ export function ModuleMap({
           </HStack>
           <HStack gap="1">
             <Kbd>esc</Kbd>
-            <Text>{selected ? 'clear' : 'back to main'}</Text>
+            <Text>{selected ? 'clear' : 'all requirements'}</Text>
           </HStack>
         </HStack>
       </Box>

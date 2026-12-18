@@ -52,7 +52,7 @@ export function PrPage() {
       <Box p="10" textAlign="center">
         <Text fontWeight="600">{pr.id} is merged.</Text>
         <Button size="sm" mt="3" asChild>
-          <Link to="/">Back to main</Link>
+          <Link to="/">Back to requirements</Link>
         </Button>
       </Box>
     )

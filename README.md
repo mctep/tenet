@@ -19,7 +19,7 @@ shop for prepaid game cards called *kardz* (card brands are invented too).
 Requirements first, code after. Nothing reaches main as code that nobody decided as a sentence. The app is laid
 out like a repository on a code host, with three tabs:
 
-- **Main** (`#/`) — main as it is: the requirements, which here play the part of the code you browse. Two
+- **Requirements** (`#/`) — main as it is: the requirements, which here play the part of the code you browse. Two
   views of the same thing: a **list** of every requirement by module and section, with the one you pick open next
   to it, and a **map** of modules and how they rely on each other (`#/?view=map`).
 - **Inbox** (`#/inbox`) — what waits to change main. It plays the part issues play on a code host, but
@@ -41,7 +41,7 @@ out like a repository on a code host, with three tabs:
 
 The top bar shows where you are (`kardz › Risk`, `kardz › PR-43`); <kbd>Esc</kbd> zooms out one level.
 
-1. **Main** (`#/`) — the whole program. The list reads like a module's: requirements by section, the picked one on
+1. **Requirements** (`#/`) — the whole program. The list reads like a module's: requirements by section, the picked one on
    the right, and until you pick one, what is going on with main. The map shows six modules in dependency layers:
    each card has one cell per requirement, coloured by whether the code does it, and how much of the module's code
    some requirement explains.
@@ -57,11 +57,11 @@ The top bar shows where you are (`kardz › Risk`, `kardz › PR-43`); <kbd>Esc<
    <kbd>n</kbd>/<kbd>p</kbd> walk through what changed, and the list shows **only changed** requirements until you
    ask for all.
 
-The branch switch next to the tabs (`main` / `picked requests` / `PR-43`) works on Main and on modules.
+The branch switch next to the tabs (`main` / `picked requests` / `PR-43`) works on Requirements and on modules.
 
 ## Demo (≈5 minutes)
 
-1. **Main.** Read the list with <kbd>↑</kbd>/<kbd>↓</kbd>, then switch to **Map**. Click a
+1. **Requirements.** Read the list with <kbd>↑</kbd>/<kbd>↓</kbd>, then switch to **Map**. Click a
    module: its dependencies stay lit, with arrows to what it relies on.
    Arrow keys move between modules; <kbd>Enter</kbd> or a double-click opens one. Inside, the same map goes
    on one level down: requirements by section, with arrows to each other and to other modules.
@@ -70,13 +70,13 @@ The branch switch next to the tabs (`main` / `picked requests` / `PR-43`) works 
    agent read from the code — confirm it in the same pull request. RSK-7 *“Orders from trusted buyers are never held”*
    contradicts RSK-4 on main, which landed two days ago. Resolve it in words (three options, each a diff).
    Under findings, settle PAY-3's drift: fix the code or reword. Leave Jonas's refunds for later.
-3. Switch Main to **picked requests**: Risk shows `+3` and a green edge — the change makes Risk depend on
+3. Switch Requirements to **picked requests**: Risk shows `+3` and a green edge — the change makes Risk depend on
    Accounts. No code exists yet.
 4. **Create pull request.** Agents write code, checks run one by one. Tests are green, but *every change is
    explained* fails: to make an end-to-end test pass, the agent let a code be revealed twice, which breaks
    FUL-5. Forbid it (revision 2: the agent fixes the status page instead) or make it a requirement.
 5. **Change requirements**: reword RSK-7 or drop one; commit — revision 3, only that code is rewritten.
-6. **Merge.** Back on Main, the list has the new requirements with provenance; Jonas's refunds still wait.
+6. **Merge.** Back on Requirements, the list has the new requirements with provenance; Jonas's refunds still wait.
 7. <kbd>⌘K</kbd> anywhere — find a requirement, module, file or pull request by words, id or path.
 
 ## Decisions, and why
@@ -173,7 +173,7 @@ src/
   theme/      Chakra system: tokens, semantic palettes (verified / untested / drift / inferred / conflict…)
   ui/         primitives, requirement cells, code excerpt, diffs
   layout/     top bar with breadcrumbs, repository tabs and branch switch, ⌘K
-  features/   map (Main: list and map), module (requirements, detail, code), queue (Inbox, conflicts),
+  features/   map (Requirements: list and map), module (requirements, detail, code), queue (Inbox, conflicts),
               pr (pull request list, checks, revisions)
 ```
 

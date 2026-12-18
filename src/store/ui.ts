@@ -4,10 +4,10 @@ import type { ModuleId } from '../domain/types'
 interface UiState {
   paletteOpen: boolean
   setPaletteOpen: (open: boolean) => void
-  /** How Main was last looked at; `#/` without `?view=` opens it the same way. */
+  /** How Requirements was last looked at; `#/` without `?view=` opens it the same way. */
   mainView: 'list' | 'map'
   setMainView: (v: 'list' | 'map') => void
-  /** On a branch: lists show only what the change touches, which is what you came for. Kept while you move between Main and modules. */
+  /** On a branch: lists show only what the change touches, which is what you came for. Kept while you move between Requirements and modules. */
   onlyChanged: boolean
   setOnlyChanged: (on: boolean) => void
   /** The module last opened. The map focuses it on return, so zooming out keeps your place. */
