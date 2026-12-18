@@ -3,7 +3,7 @@ import { CircleCheck, CircleX, GitMerge, GitPullRequest } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
 import { latest } from '../../domain/merge'
 import type { PullRequest } from '../../domain/types'
-import { DESCRIBE_PR, PROJECT } from '../../mocks/project'
+import { DESCRIBE_PRS, PROJECT } from '../../mocks/project'
 import { useWorkspace } from '../../store/workspace'
 import { ago } from '../../ui/format'
 import { Eyebrow } from '../../ui/primitives'
@@ -19,7 +19,7 @@ export function PullsPage() {
   const state = params.get('state') === 'merged' ? 'merged' : 'open'
   const open = prs.filter((p) => p.status === 'open').toReversed()
   const merged = prs.filter((p) => p.status === 'merged').toReversed()
-  const mergedCount = merged.length + 1 // + the PR that described main's existing code
+  const mergedCount = merged.length + DESCRIBE_PRS.length
 
   return (
     <Box px={{ base: '4', md: '8' }} py="6" maxW="64rem">
@@ -30,12 +30,20 @@ export function PullsPage() {
         Pull requests
       </Text>
       <Text color="fg.muted" textStyle="body" mt="1" maxW="44rem">
-        Each one is made from requests you picked. Agents write the code and run the checks; you merge it or change its
-        requirements.
+        Each one is made from requests you picked. Agents write the code and run the checks; you merge it or
+        change its requirements.
       </Text>
 
       <Box layerStyle="card" overflow="hidden" mt="6">
-        <HStack px="4" py="2.5" gap="4" bg="bg.subtle" borderBottomWidth="1px" borderColor="border" role="tablist">
+        <HStack
+          px="4"
+          py="2.5"
+          gap="4"
+          bg="bg.subtle"
+          borderBottomWidth="1px"
+          borderColor="border"
+          role="tablist"
+        >
           {(
             [
               ['open', <GitPullRequest key="o" size={14} />, `${open.length} Open`],
@@ -83,12 +91,15 @@ export function PullsPage() {
             {merged.map((pr) => (
               <PrRow key={pr.id} pr={pr} />
             ))}
-            <Row
-              icon={<GitMerge size={16} />}
-              iconColor="modified.fg"
-              title={DESCRIBE_PR.title}
-              meta={`${DESCRIBE_PR.id} by ${DESCRIBE_PR.agent} merged ${ago(DESCRIBE_PR.at)} by ${DESCRIBE_PR.mergedBy} · described code already on main, no code changed`}
-            />
+            {DESCRIBE_PRS.map((pr) => (
+              <Row
+                key={pr.id}
+                icon={<GitMerge size={16} />}
+                iconColor="modified.fg"
+                title={pr.title}
+                meta={`${pr.id} by ${pr.agent} merged ${ago(pr.at)} by ${pr.mergedBy} · described code already on main, no code changed`}
+              />
+            ))}
           </Stack>
         )}
       </Box>
@@ -112,7 +123,12 @@ function PrRow({ pr }: { pr: PullRequest }) {
       meta={`${pr.id} ${isOpen ? 'opened' : 'merged'} ${ago(pr.createdAt)} by ${pr.createdBy} · revision ${rev.n} · ${pr.proposals.length} requirement changes`}
       right={
         isOpen && rev.phase === 'ready' ? (
-          <HStack gap="1" fontSize="xs" color={failed ? 'conflict.fg' : 'verified.fg'} title={`${passed} of ${checks.length} checks passed`}>
+          <HStack
+            gap="1"
+            fontSize="xs"
+            color={failed ? 'conflict.fg' : 'verified.fg'}
+            title={`${passed} of ${checks.length} checks passed`}
+          >
             {failed ? <CircleX size={13} /> : <CircleCheck size={13} />}
             <Text fontFamily="mono">
               {passed}/{checks.length}
@@ -142,7 +158,16 @@ function Row({
   right?: React.ReactNode
 }) {
   return (
-    <HStack px="4" py="3" gap="3" align="flex-start" borderTopWidth="1px" borderColor="border" _first={{ borderTopWidth: 0 }} _hover={to ? { bg: 'bg.subtle' } : undefined}>
+    <HStack
+      px="4"
+      py="3"
+      gap="3"
+      align="flex-start"
+      borderTopWidth="1px"
+      borderColor="border"
+      _first={{ borderTopWidth: 0 }}
+      _hover={to ? { bg: 'bg.subtle' } : undefined}
+    >
       <Box color={iconColor} mt="0.5">
         {icon}
       </Box>

@@ -119,7 +119,7 @@ export function QueuePage() {
                         Read from main’s code by an agent, nobody confirmed
                       </Text>
                       <Text fontSize="xs" color="fg.subtle">
-                        · landed in PR-12 as descriptions · confirming changes no code
+                        · confirming changes no code
                       </Text>
                     </HStack>
                     {inferred.map((p) => (
@@ -261,6 +261,9 @@ function ProposalRow({
   const [draft, setDraft] = useState(eff.after)
   const reworded = eff.after !== p.after
   const canEdit = p.kind === 'added' || p.kind === 'modified'
+  /** A finding to confirm: the PR that brought its description onto main. Findings come from different ones. */
+  const onMain = p.kind === 'confirm' ? requirements.find((r) => r.id === p.reqId)?.source : undefined
+  const describedIn = onMain?.kind === 'inferred' ? onMain.describedIn : undefined
 
   return (
     <Box
@@ -293,6 +296,7 @@ function ProposalRow({
             <ReqId id={p.reqId} />
             <Text fontSize="xs" color="fg.subtle">
               {moduleById[p.module].name} · {p.section}
+              {describedIn && ` · landed in ${describedIn}`}
             </Text>
             <Box flex="1" />
             <Text

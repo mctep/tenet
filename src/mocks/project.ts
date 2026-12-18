@@ -84,17 +84,29 @@ export const SESSIONS: Session[] = [
 export const sessionById = Object.fromEntries(SESSIONS.map((s) => [s.id, s]))
 
 /**
- * The merge that brought the agent's description of existing code onto main. kardz had code before it had
- * requirements; an agent read main and wrote down what the code does. Nothing in the code changed, so the
- * merge only accepted that the descriptions match the code, not that the behaviour is intended.
+ * Merges that brought an agent's descriptions of existing code onto main. kardz had code before it had
+ * requirements; an agent read main, a part at a time, and wrote down what the code does. Nothing in the code
+ * changed, so each merge only accepted that the descriptions match the code, not that the behaviour is intended.
+ * Newest first.
  */
-export const DESCRIBE_PR = {
-  id: 'PR-12',
-  title: 'Describe what main already does',
-  agent: 'Claude Code',
-  mergedBy: 'Sam Ortiz',
-  at: '2026-11-20',
-}
+export const DESCRIBE_PRS = [
+  {
+    id: 'PR-19',
+    title: 'Describe checkout and risk as they are',
+    agent: 'Claude Code',
+    mergedBy: 'Maya Chen',
+    at: '2026-11-27',
+  },
+  {
+    id: 'PR-12',
+    title: 'Describe catalog and accounts as they are',
+    agent: 'Claude Code',
+    mergedBy: 'Sam Ortiz',
+    at: '2026-11-20',
+  },
+]
+
+export const describePrById = Object.fromEntries(DESCRIBE_PRS.map((p) => [p.id, p]))
 
 /** The signed-in reviewer. */
 export const ME = 'Sam Ortiz'

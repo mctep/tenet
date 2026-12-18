@@ -1,5 +1,5 @@
 import type { Requirement, Source } from '../domain/types'
-import { DESCRIBE_PR } from './project'
+import { describePrById } from './project'
 
 const said = (author: string, at: string, sessionId: string, quote: string): Source => ({
   kind: 'stated',
@@ -9,7 +9,13 @@ const said = (author: string, at: string, sessionId: string, quote: string): Sou
   quote,
 })
 const wrote = (author: string, at: string, note?: string): Source => ({ kind: 'written', author, at, note })
-const inferred = (at: string, basis: string): Source => ({ kind: 'inferred', agent: 'Claude Code', at, basis, describedIn: DESCRIBE_PR.id })
+const inferred = (prId: string, basis: string): Source => ({
+  kind: 'inferred',
+  agent: describePrById[prId].agent,
+  at: describePrById[prId].at,
+  basis,
+  describedIn: prId,
+})
 
 /** Requirements on main. */
 export const REQUIREMENTS: Requirement[] = [
@@ -64,7 +70,7 @@ export const REQUIREMENTS: Requirement[] = [
     module: 'catalog',
     section: 'Stock',
     text: 'A product is out of stock when suppliers have fewer than 5 codes for it in total.',
-    source: inferred('2026-11-20', 'Read from `LOW_STOCK = 5` in src/catalog/stock.ts. Nobody has said why 5.'),
+    source: inferred('PR-12', 'Read from `LOW_STOCK = 5` in src/catalog/stock.ts. Nobody has said why 5.'),
     check: 'untested',
     code: [{ file: 'src/catalog/stock.ts', anchor: 'const LOW_STOCK', lines: 8 }],
     tests: [],
@@ -120,7 +126,7 @@ export const REQUIREMENTS: Requirement[] = [
     module: 'accounts',
     section: 'History',
     text: 'A buyer with an open chargeback cannot place orders.',
-    source: inferred('2026-11-20', 'Read from `canOrder` in src/accounts/buyer.ts.'),
+    source: inferred('PR-12', 'Read from `canOrder` in src/accounts/buyer.ts.'),
     check: 'untested',
     code: [{ file: 'src/accounts/buyer.ts', anchor: 'export function canOrder', lines: 3 }],
     tests: [],
@@ -188,12 +194,12 @@ export const REQUIREMENTS: Requirement[] = [
     module: 'checkout',
     section: 'Order',
     text: 'An order is created before payment and expires if it is not paid within 15 minutes.',
-    source: inferred('2026-11-20', 'Read from `PAY_WITHIN_MIN` in src/checkout/order.ts.'),
+    source: inferred('PR-19', 'Read from `PAY_WITHIN_MIN` in src/checkout/order.ts.'),
     check: 'untested',
     code: [{ file: 'src/checkout/order.ts', anchor: 'export async function placeOrder', lines: 8 }],
     tests: [],
     dependsOn: ['RSK-1', 'PAY-1'],
-    history: [{ at: '2026-11-20', who: 'Claude Code', what: 'inferred from code' }],
+    history: [{ at: '2026-11-27', who: 'Claude Code', what: 'inferred from code' }],
   },
   {
     id: 'CHK-5',
@@ -336,12 +342,12 @@ export const REQUIREMENTS: Requirement[] = [
     module: 'risk',
     section: 'Blocking',
     text: 'A buyer with more than 3 failed payments within an hour is blocked for 24 hours.',
-    source: inferred('2026-11-20', 'Read from `onPaymentFailed` in src/risk/blocking.ts.'),
+    source: inferred('PR-19', 'Read from `onPaymentFailed` in src/risk/blocking.ts.'),
     check: 'untested',
     code: [{ file: 'src/risk/blocking.ts', anchor: 'export async function onPaymentFailed', lines: 4 }],
     tests: [],
     dependsOn: ['PAY-1'],
-    history: [{ at: '2026-11-20', who: 'Claude Code', what: 'inferred from code' }],
+    history: [{ at: '2026-11-27', who: 'Claude Code', what: 'inferred from code' }],
   },
 
   // ── fulfillment ───────────────────────────────────────────────────────

@@ -6,7 +6,7 @@ import { toaster } from '../../components/ui/toaster'
 import { reliedOnBy } from '../../domain/model'
 import type { Ask, Requirement, Session, Source } from '../../domain/types'
 import { fileByPath } from '../../mocks/code'
-import { DESCRIBE_PR, moduleById, sessionById } from '../../mocks/project'
+import { describePrById, moduleById, sessionById } from '../../mocks/project'
 import type { ProjectView } from '../../store/view'
 import { useQueue, useWorkspace } from '../../store/workspace'
 import { CodeExcerpt } from '../../ui/Code'
@@ -310,6 +310,7 @@ function SourceBlock({ id, source, canConfirm }: { id: string; source: Source; c
         {source.note && <Text color="fg.subtle">— {source.note}</Text>}
       </HStack>
     )
+  const describedIn = source.describedIn ? describePrById[source.describedIn] : undefined
   return (
     <Box layerStyle="card" borderStyle="dashed" borderColor="inferred.solid" p="3.5">
       <HStack gap="2" fontSize="sm" mb="1.5" align="flex-start">
@@ -321,13 +322,13 @@ function SourceBlock({ id, source, canConfirm }: { id: string; source: Source; c
         </Text>
       </HStack>
       <CodeText text={source.basis} req={id} fontSize="sm" color="fg.muted" />
-      {source.describedIn === DESCRIBE_PR.id && (
+      {describedIn && (
         <HStack mt="2" gap="1.5" fontSize="xs" color="fg.subtle" align="flex-start">
           <Box flexShrink={0} pt="0.5">
             <GitMerge size={12} />
           </Box>
           <Text>
-            Landed in {DESCRIBE_PR.id} “{DESCRIBE_PR.title}”, merged by {DESCRIBE_PR.mergedBy}: no code
+            Landed in {describedIn.id} “{describedIn.title}”, merged by {describedIn.mergedBy}: no code
             changed, the merge only accepted that the words match the code.
           </Text>
         </HStack>
