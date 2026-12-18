@@ -1,7 +1,7 @@
 import { HStack } from '@chakra-ui/react'
 import { List, Network } from 'lucide-react'
 
-/** List or map: the same requirements, to read one by one or to see what relies on what. */
+/** Map or list: the same requirements, to see what relies on what or to read one by one. */
 export function ViewSwitch({ list, onChange }: { list: boolean; onChange: (list: boolean) => void }) {
   const item = (on: boolean, icon: React.ReactNode, label: string) => (
     <HStack
@@ -25,8 +25,8 @@ export function ViewSwitch({ list, onChange }: { list: boolean; onChange: (list:
   )
   return (
     <HStack gap="0" p="0.5" borderRadius="l2" bg="bg.muted" role="radiogroup" aria-label="View">
-      {item(true, <List size={13} />, 'List')}
       {item(false, <Network size={13} />, 'Map')}
+      {item(true, <List size={13} />, 'List')}
     </HStack>
   )
 }

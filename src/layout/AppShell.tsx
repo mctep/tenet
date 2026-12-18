@@ -119,7 +119,7 @@ function Breadcrumbs() {
 }
 
 /**
- * Repository tabs, as on a code host: Requirements is main as it is (list or map), Inbox is what people asked for
+ * Repository tabs, as on a code host: Requirements is main as it is (map or list), Inbox is what people asked for
  * and what was found in the code, waiting to be picked, Pull requests is what agents built from the picks.
  */
 function RepoTabs() {

@@ -38,8 +38,10 @@ export function MapPage() {
   const mainView = useUi((s) => s.mainView)
   const setMainView = useUi((s) => s.setMainView)
   const asked = params.get('view')
-  const current = asked === 'map' || asked === 'list' ? asked : mainView
-  useEffect(() => setMainView(current), [current, setMainView])
+  const current = asked === 'map' || asked === 'list' ? asked : params.has('req') ? 'list' : mainView
+  useEffect(() => {
+    if (asked === 'map' || asked === 'list') setMainView(asked)
+  }, [asked, setMainView])
   const setList = (on: boolean) => {
     const next = new URLSearchParams(params)
     next.set('view', on ? 'list' : 'map')
@@ -54,7 +56,7 @@ export function MapPage() {
   )
 }
 
-/** Same place in both views, so the List / Map switch stays under the pointer when you flip it. */
+/** Same place in both views, so the Map / List switch stays under the pointer when you flip it. */
 function Heading({
   view,
   about,

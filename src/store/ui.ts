@@ -25,7 +25,7 @@ interface UiState {
 export const useUi = create<UiState>((set) => ({
   paletteOpen: false,
   setPaletteOpen: (paletteOpen) => set({ paletteOpen }),
-  mainView: 'list',
+  mainView: 'map',
   setMainView: (mainView) => set({ mainView }),
   onlyChanged: true,
   setOnlyChanged: (onlyChanged) => set({ onlyChanged }),

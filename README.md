@@ -20,8 +20,8 @@ Requirements first, code after. Nothing reaches main as code that nobody decided
 out like a repository on a code host, with three tabs:
 
 - **Requirements** (`#/`) — main as it is: the requirements, which here play the part of the code you browse. Two
-  views of the same thing: a **list** of every requirement by module and section, with the one you pick open next
-  to it, and a **map** of modules and how they rely on each other (`#/?view=map`).
+  views of the same thing: a **map** of modules and how they rely on each other, and a **list** of every
+  requirement by module and section, with the one you pick open next to it (`#/?view=list`).
 - **Inbox** (`#/inbox`) — what waits to change main. It plays the part issues play on a code host, but
   each request is already a requirement or a change to one.
 - **Pull requests** (`#/pulls`) — open ones and merged ones. Each is made from picked requests.
@@ -41,10 +41,10 @@ out like a repository on a code host, with three tabs:
 
 The top bar shows where you are (`kardz › Risk`, `kardz › PR-43`); <kbd>Esc</kbd> zooms out one level.
 
-1. **Requirements** (`#/`) — the whole program. The list reads like a module's: requirements by section, the picked one on
-   the right, and until you pick one, what is going on with main. The map shows six modules in dependency layers:
-   each card has one cell per requirement, coloured by whether the code does it, and how much of the module's code
-   some requirement explains.
+1. **Requirements** (`#/`) — the whole program. The map shows six modules in dependency layers: each card has one
+   cell per requirement, coloured by whether the code does it, and how much of the module's code some requirement
+   explains. The list reads like a module's: requirements by section, the picked one on the right, and until you
+   pick one, what is going on with main.
 2. **Module** (`#/m/risk`) — what the module promises (requirements by section), who stands behind each
    requirement, the code that implements it, tests, relations to other modules. The *Code* tab reads the
    module's files through its requirements: every range is labelled, and lines no requirement explains are
@@ -61,10 +61,10 @@ The branch switch next to the tabs (`main` / `picked requests` / `PR-43`) works 
 
 ## Demo (≈5 minutes)
 
-1. **Requirements.** Read the list with <kbd>↑</kbd>/<kbd>↓</kbd>, then switch to **Map**. Click a
-   module: its dependencies stay lit, with arrows to what it relies on.
+1. **Requirements.** The map opens first. Click a module: its dependencies stay lit, with arrows to what it relies on.
    Arrow keys move between modules; <kbd>Enter</kbd> or a double-click opens one. Inside, the same map goes
    on one level down: requirements by section, with arrows to each other and to other modules.
+   **List** has the same requirements to read one by one, with <kbd>↑</kbd>/<kbd>↓</kbd>.
 2. **Inbox.** Two sessions wait: Maya's *instant delivery for returning buyers* and Jonas's
    *self-service refunds*, plus findings in main's code. Pick all of Maya's. RSK-6 relies on ACC-3, which an
    agent read from the code — confirm it in the same pull request. RSK-7 *“Orders from trusted buyers are never held”*
@@ -76,7 +76,7 @@ The branch switch next to the tabs (`main` / `picked requests` / `PR-43`) works 
    explained* fails: to make an end-to-end test pass, the agent let a code be revealed twice, which breaks
    FUL-5. Forbid it (revision 2: the agent fixes the status page instead) or make it a requirement.
 5. **Change requirements**: reword RSK-7 or drop one; commit — revision 3, only that code is rewritten.
-6. **Merge.** Back on Requirements, the list has the new requirements with provenance; Jonas's refunds still wait.
+6. **Merge.** Back on Requirements, main has the new requirements with provenance; Jonas's refunds still wait.
 7. <kbd>⌘K</kbd> anywhere — find a requirement, module, file or pull request by words, id or path.
 
 ## Decisions, and why
