@@ -1,88 +1,215 @@
 import { Box, Button, Flex, HStack, Stack, Text } from '@chakra-ui/react'
-import { AlertTriangle, ArrowRight, CircleDashed, GitPullRequestArrow, List, Network, Swords } from 'lucide-react'
-import { useState } from 'react'
+import {
+  AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
+  CircleDashed,
+  GitPullRequestArrow,
+  List,
+  Network,
+  Swords,
+} from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { latest } from '../../domain/merge'
-import { changeFootprint } from '../../domain/model'
+import { changedInOrder, changeFootprint } from '../../domain/model'
 import type { ModuleId, PullRequest } from '../../domain/types'
 import { moduleById, MODULES, PROJECT } from '../../mocks/project'
 import { ASKS } from '../../mocks/queue'
+import { useUi } from '../../store/ui'
 import { NEXT, useProjectView, type ProjectView } from '../../store/view'
 import { useOpenPrs, useQueue, useWorkspace } from '../../store/workspace'
 import { ago } from '../../ui/format'
-import { CheckTag, DiffCounts, Eyebrow, Kbd, Person, ReqId, SourceMark } from '../../ui/primitives'
+import {
+  CheckTag,
+  DiffCounts,
+  Eyebrow,
+  Kbd,
+  Person,
+  ReqId,
+  SourceMark,
+  useBranchLink,
+} from '../../ui/primitives'
 import { PrStatus } from '../../ui/PrStatus'
 import { CellLegend } from '../../ui/ReqCells'
+import { RequirementDetail } from '../module/RequirementDetail'
+import { RequirementList } from '../module/RequirementList'
 import { ModuleGraph } from './ModuleGraph'
-import { RequirementsTable } from './RequirementsTable'
 
-/** Zoom level 1: the whole program in one screen, without reading code. */
+/** Reading order of the list: the same layers as on the map, top to bottom. */
+const IN_ORDER = [...MODULES].sort((a, b) => a.pos.row - b.pos.row || a.pos.col - b.pos.col)
+
+/** Zoom level 1: the whole program, without reading code. A list to read, or a map to see how modules lean on each other. */
 export function MapPage() {
   const view = useProjectView()
-  const [focus, setFocus] = useState<ModuleId | null>(null)
-  const total = view.requirements.length
   const [params, setParams] = useSearchParams()
-  const list = params.get('view') === 'list'
+  const mainView = useUi((s) => s.mainView)
+  const setMainView = useUi((s) => s.setMainView)
+  const asked = params.get('view')
+  const current = asked === 'map' || asked === 'list' ? asked : mainView
+  useEffect(() => setMainView(current), [current, setMainView])
   const setList = (on: boolean) => {
     const next = new URLSearchParams(params)
-    if (on) next.set('view', 'list')
-    else next.delete('view')
+    next.set('view', on ? 'list' : 'map')
+    next.delete('req')
     setParams(next)
   }
+  const viewSwitch = <ViewSwitch list={current === 'list'} onChange={setList} />
+  return current === 'list' ? (
+    <ListView view={view} viewSwitch={viewSwitch} />
+  ) : (
+    <MapView view={view} viewSwitch={viewSwitch} />
+  )
+}
 
+function Heading({ view, about, children }: { view: ProjectView; about: string; children: React.ReactNode }) {
+  return (
+    <>
+      <Eyebrow mb="2">
+        {PROJECT.repo} · {view.pr ? view.pr.branch : view.change ? 'main + picked requests' : PROJECT.main}
+      </Eyebrow>
+      <HStack justify="space-between" align="flex-end" gap="4" wrap="wrap">
+        <Box>
+          <Text as="h1" textStyle="h1">
+            {view.pr ? view.pr.title : view.change ? 'Picked requests, before any code' : 'How kardz works'}
+          </Text>
+          <Text color="fg.muted" textStyle="body" mt="1" maxW="44rem">
+            {about}
+          </Text>
+        </Box>
+        <HStack gap="3">{children}</HStack>
+      </HStack>
+    </>
+  )
+}
+
+/**
+ * Every requirement of the program, laid out as inside a module: the list on the left, the one you picked on the
+ * right. Until you pick one, the right side says what is going on with main.
+ */
+function ListView({ view, viewSwitch }: { view: ProjectView; viewSwitch: React.ReactNode }) {
+  const [params, setParams] = useSearchParams()
+  const link = useBranchLink()
+  const selected = view.requirements.find((r) => r.id === params.get('req'))
+  const changed = IN_ORDER.flatMap((m) =>
+    changedInOrder(
+      m,
+      view.requirements.filter((r) => r.module === m.id),
+      view.marks,
+      view.conflicted,
+    ),
+  )
+  const close = () => {
+    const next = new URLSearchParams(params)
+    next.delete('req')
+    setParams(next)
+  }
+  return (
+    <Flex direction="column" h={{ lg: 'calc(100dvh - 6.25rem - 2px)' }}>
+      <Box px={{ base: '4', md: '6' }} py="5" borderBottomWidth="1px" borderColor="border" flexShrink={0}>
+        <Heading
+          view={view}
+          about={
+            view.change
+              ? 'Every requirement, with the change applied in place.'
+              : `${MODULES.length} modules, ${view.requirements.length} requirements. Pick one to see who asked for it and where it is in the code.`
+          }
+        >
+          {viewSwitch}
+        </Heading>
+      </Box>
+      <Flex flex="1" minH="0" direction={{ base: 'column', lg: 'row' }}>
+        <Box
+          // Stacked on a small screen, the detail would open below the whole list: show one at a time.
+          display={{ base: selected ? 'none' : 'block', lg: 'block' }}
+          w={{ lg: '42%' }}
+          maxW={{ lg: '36rem' }}
+          flexShrink={0}
+          overflowY={{ lg: 'auto' }}
+          borderRightWidth={{ lg: '1px' }}
+          borderColor="border"
+        >
+          <RequirementList
+            modules={IN_ORDER}
+            requirements={view.requirements}
+            view={view}
+            selected={selected?.id}
+            changed={changed}
+            label="All requirements"
+            escTo={selected && 'back to overview'}
+          />
+        </Box>
+        <Box flex="1" minW="0" overflowY={{ lg: 'auto' }}>
+          {selected ? (
+            <>
+              <HStack px={{ base: '4', md: '8' }} pt="4" justify="space-between" maxW="52rem">
+                <Button size="xs" variant="ghost" ml="-2.5" color="fg.muted" onClick={close}>
+                  <ArrowLeft size={12} /> Overview
+                </Button>
+                <Button size="xs" variant="ghost" color="fg.muted" asChild>
+                  <Link to={link(`/m/${selected.module}`, { req: selected.id })}>
+                    Open {moduleById[selected.module].name} <ArrowRight size={12} />
+                  </Link>
+                </Button>
+              </HStack>
+              <RequirementDetail key={selected.id} req={selected} view={view} />
+            </>
+          ) : (
+            <Box px={{ base: '4', md: '8' }} py="6" maxW="40rem">
+              {view.change ? <ChangePanel view={view} /> : <MainPanel />}
+            </Box>
+          )}
+        </Box>
+      </Flex>
+    </Flex>
+  )
+}
+
+function MapView({ view, viewSwitch }: { view: ProjectView; viewSwitch: React.ReactNode }) {
+  const [focus, setFocus] = useState<ModuleId | null>(null)
   return (
     <Flex direction={{ base: 'column', xl: 'row' }} minH="inherit">
       <Box
         flex="1"
         minW="0"
         p={{ base: '4', md: '6', xl: '8' }}
-        bgImage={list ? undefined : 'radial-gradient(circle, {colors.border} 0.75px, transparent 0.75px)'}
+        bgImage="radial-gradient(circle, {colors.border} 0.75px, transparent 0.75px)"
         bgSize="18px 18px"
       >
-        <Eyebrow mb="2">
-          {PROJECT.repo} · {view.pr ? view.pr.branch : view.change ? 'main + picked requests' : PROJECT.main}
-        </Eyebrow>
-        <HStack justify="space-between" align="flex-end" mb="7" gap="4" wrap="wrap">
-          <Box>
-            <Text as="h1" textStyle="h1">
-              {view.pr ? view.pr.title : view.change ? 'Picked requests, before any code' : 'How kardz works'}
-            </Text>
-            <Text color="fg.muted" textStyle="body" mt="1" maxW="44rem">
-              {view.change
+        <Box mb="7">
+          <Heading
+            view={view}
+            about={
+              view.change
                 ? 'Modules it touches stay lit. Green lines are dependencies it creates.'
-                : list
-                  ? `${MODULES.length} modules, ${total} requirements, by module and section.`
-                  : `${MODULES.length} modules, ${total} requirements. Lines join modules whose requirements rely on each other. Click a module to see which way; click a line to see which requirements.`}
-            </Text>
-          </Box>
-          <HStack gap="3">
-          {!list && (
-          <HStack
-            gap="3"
-            color="fg.subtle"
-            fontSize="xs"
-            display={{ base: 'none', md: 'flex' }}
-            bg="bg"
-            borderWidth="1px"
-            borderColor="border"
-            borderRadius="l2"
-            px="2.5"
-            py="1.5"
+                : `${MODULES.length} modules, ${view.requirements.length} requirements. Lines join modules whose requirements rely on each other. Click a module to see which way; click a line to see which requirements.`
+            }
           >
-            <HStack gap="1">
-              <Kbd>←↑↓→</Kbd>
-              <Text>move</Text>
+            <HStack
+              gap="3"
+              color="fg.subtle"
+              fontSize="xs"
+              display={{ base: 'none', md: 'flex' }}
+              bg="bg"
+              borderWidth="1px"
+              borderColor="border"
+              borderRadius="l2"
+              px="2.5"
+              py="1.5"
+            >
+              <HStack gap="1">
+                <Kbd>←↑↓→</Kbd>
+                <Text>move</Text>
+              </HStack>
+              <HStack gap="1">
+                <Kbd>↵</Kbd>
+                <Text>or double-click to open</Text>
+              </HStack>
             </HStack>
-            <HStack gap="1">
-              <Kbd>↵</Kbd>
-              <Text>or double-click to open</Text>
-            </HStack>
-          </HStack>
-          )}
-          <ViewSwitch list={list} onChange={setList} />
-          </HStack>
-        </HStack>
-        {list ? <RequirementsTable view={view} /> : <ModuleGraph view={view} focus={focus} onFocus={setFocus} />}
+            {viewSwitch}
+          </Heading>
+        </Box>
+        <ModuleGraph view={view} focus={focus} onFocus={setFocus} />
       </Box>
 
       <Box
@@ -105,7 +232,7 @@ export function MapPage() {
   )
 }
 
-/** Map or list: the same main, seen as modules leaning on each other or as requirements to read. */
+/** List or map: the same main, as requirements to read or as modules leaning on each other. */
 function ViewSwitch({ list, onChange }: { list: boolean; onChange: (list: boolean) => void }) {
   const item = (on: boolean, icon: React.ReactNode, label: string) => (
     <HStack
@@ -129,8 +256,8 @@ function ViewSwitch({ list, onChange }: { list: boolean; onChange: (list: boolea
   )
   return (
     <HStack gap="0" p="0.5" borderRadius="l2" bg="bg.muted" role="radiogroup" aria-label="View">
-      {item(false, <Network size={13} />, 'Map')}
       {item(true, <List size={13} />, 'List')}
+      {item(false, <Network size={13} />, 'Map')}
     </HStack>
   )
 }
@@ -145,7 +272,9 @@ function MainPanel() {
   const drift = requirements.filter((r) => r.check === 'drift')
   const inferred = requirements.filter((r) => r.source.kind === 'inferred')
   const untested = requirements.filter((r) => r.check === 'untested' && r.source.kind !== 'inferred')
-  const asks = ASKS.map((a) => ({ a, n: q.all.filter((p) => p.origin === a.sessionId).length })).filter((x) => x.n)
+  const asks = ASKS.map((a) => ({ a, n: q.all.filter((p) => p.origin === a.sessionId).length })).filter(
+    (x) => x.n,
+  )
   const findings = new Set(q.all.filter((p) => p.origin === 'finding').map((p) => p.reqId)).size
   const edits = q.all.filter((p) => p.origin === 'edit').length
 
@@ -172,7 +301,7 @@ function MainPanel() {
           <Eyebrow mb="3">open pull requests</Eyebrow>
           <Stack gap="2">
             {prs.map((pr) => (
-              <PrCard key={pr.id} pr={pr} onShow={() => setParams({ on: pr.id })} />
+              <PrCard key={pr.id} pr={pr} onShow={() => setParams({ on: pr.id, view: 'map' })} />
             ))}
           </Stack>
         </Box>
@@ -215,13 +344,14 @@ function MainPanel() {
             )}
             <HStack mt="3" gap="2">
               {q.next.length > 0 && (
-                <Button size="xs" variant="outline" onClick={() => setParams({ on: NEXT })}>
+                <Button size="xs" variant="outline" onClick={() => setParams({ on: NEXT, view: 'map' })}>
                   Show on map
                 </Button>
               )}
               <Button size="xs" asChild>
                 <Link to="/inbox">
-                  {q.next.length ? `${q.next.length} picked — review` : 'Pick what goes next'} <ArrowRight size={12} />
+                  {q.next.length ? `${q.next.length} picked — review` : 'Pick what goes next'}{' '}
+                  <ArrowRight size={12} />
                 </Link>
               </Button>
             </HStack>
@@ -349,8 +479,8 @@ function ChangePanel({ view }: { view: ProjectView }) {
         <Box>
           <Eyebrow mb="3">picked requests — no code yet</Eyebrow>
           <Text fontSize="sm" color="fg.muted">
-            {q.next.length} picked requirement change{q.next.length === 1 ? '' : 's'}. Agents write code once you create
-            the pull request.
+            {q.next.length} picked requirement change{q.next.length === 1 ? '' : 's'}. Agents write code once
+            you create the pull request.
           </Text>
         </Box>
       )}
@@ -359,7 +489,15 @@ function ChangePanel({ view }: { view: ProjectView }) {
         <Eyebrow mb="3">footprint</Eyebrow>
         <Stack gap="1">
           {[...fp.entries()].map(([m, f]) => (
-            <HStack key={m} asChild justify="space-between" px="2.5" py="2" borderRadius="l2" _hover={{ bg: 'bg.muted' }}>
+            <HStack
+              key={m}
+              asChild
+              justify="space-between"
+              px="2.5"
+              py="2"
+              borderRadius="l2"
+              _hover={{ bg: 'bg.muted' }}
+            >
               <Link to={`/m/${m}?on=${c.id}`}>
                 <Text fontSize="sm" fontWeight="500">
                   {moduleById[m].name}

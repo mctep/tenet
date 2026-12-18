@@ -24,7 +24,7 @@ export function AppShell() {
       <TopBar />
       <RepoTabs />
       <Box as="main" flex="1" minW="0" px={{ base: '2', md: '3' }} pb="3">
-        <Box layerStyle="panel" minH="calc(100dvh - 3.75rem)" overflow="clip">
+        <Box layerStyle="panel" minH="calc(100dvh - 6.25rem)" overflow="clip">
           <Outlet />
         </Box>
       </Box>
@@ -119,7 +119,7 @@ function Breadcrumbs() {
 }
 
 /**
- * Repository tabs, as on a code host: Main is main as it is (map or list), Inbox is what people asked for
+ * Repository tabs, as on a code host: Main is main as it is (list or map), Inbox is what people asked for
  * and what was found in the code, waiting to be picked, Pull requests is what agents built from the picks.
  */
 function RepoTabs() {
@@ -259,7 +259,11 @@ function useEscapeZoomsOut() {
       if (useUi.getState().paletteOpen) return
       const params = new URLSearchParams(location.search)
       const parts = location.pathname.split('/').filter(Boolean)
-      if (parts[0] === 'pr') navigate('/pulls')
+      if (!parts.length && params.has('req')) {
+        // Main's list: a requirement is open next to it; close it.
+        params.delete('req')
+        navigate({ search: `?${params}` })
+      } else if (parts[0] === 'pr') navigate('/pulls')
       else if (parts[0] === 'inbox' || parts[0] === 'pulls') navigate('/')
       else if (parts[0] === 'm') {
         const on = params.get('on')

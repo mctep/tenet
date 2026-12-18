@@ -63,7 +63,7 @@ export function ModulePage() {
   }
 
   return (
-    <Flex direction="column" h={{ lg: 'calc(100dvh - 3.75rem)' }}>
+    <Flex direction="column" h={{ lg: 'calc(100dvh - 6.25rem - 2px)' }}>
       <Box px={{ base: '4', md: '6' }} pt="5" pb="0" borderBottomWidth="1px" borderColor="border" flexShrink={0}>
         <Flex gap="6" justify="space-between" align="flex-start" wrap="wrap">
           <Box minW="0" flex="1">
@@ -107,7 +107,15 @@ export function ModulePage() {
             borderRightWidth={{ lg: '1px' }}
             borderColor="border"
           >
-            <RequirementList module={module} requirements={own} view={view} selected={selected?.id} changed={changed} />
+            <RequirementList
+              modules={[module]}
+              requirements={own}
+              view={view}
+              selected={selected?.id}
+              changed={changed}
+              label={`${module.name} requirements`}
+              escTo="back to main"
+            />
           </Box>
           <Box flex="1" minW="0" overflowY="auto">
             {selected && <RequirementDetail key={selected.id} req={selected} view={view} />}

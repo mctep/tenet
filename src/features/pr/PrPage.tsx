@@ -52,7 +52,7 @@ export function PrPage() {
       <Box p="10" textAlign="center">
         <Text fontWeight="600">{pr.id} is merged.</Text>
         <Button size="sm" mt="3" asChild>
-          <Link to="/">Back to the map</Link>
+          <Link to="/">Back to main</Link>
         </Button>
       </Box>
     )
@@ -215,7 +215,7 @@ function OpenPr({ pr }: { pr: PullRequest }) {
           </Eyebrow>
           <Revisions pr={pr} />
           <Button size="xs" variant="ghost" mt="5" px="0" asChild color="fg.muted">
-            <Link to={`/?on=${pr.id}`}>
+            <Link to={`/?on=${pr.id}&view=map`}>
               See {pr.id} on the map <ArrowRight size={12} />
             </Link>
           </Button>

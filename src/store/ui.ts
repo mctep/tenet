@@ -4,6 +4,9 @@ import type { ModuleId } from '../domain/types'
 interface UiState {
   paletteOpen: boolean
   setPaletteOpen: (open: boolean) => void
+  /** How Main was last looked at; `#/` without `?view=` opens it the same way. */
+  mainView: 'list' | 'map'
+  setMainView: (v: 'list' | 'map') => void
   /** The module last opened. The map focuses it on return, so zooming out keeps your place. */
   lastModule: ModuleId | null
   setLastModule: (m: ModuleId) => void
@@ -19,6 +22,8 @@ interface UiState {
 export const useUi = create<UiState>((set) => ({
   paletteOpen: false,
   setPaletteOpen: (paletteOpen) => set({ paletteOpen }),
+  mainView: 'list',
+  setMainView: (mainView) => set({ mainView }),
   lastModule: null,
   setLastModule: (lastModule) => set({ lastModule }),
   lastReq: {},
