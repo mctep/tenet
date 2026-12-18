@@ -214,7 +214,7 @@ function OpenPr({ pr }: { pr: PullRequest }) {
             revisions
           </Eyebrow>
           <Revisions pr={pr} />
-          <Button size="xs" variant="ghost" mt="5" px="0" asChild color="fg.muted">
+          <Button size="xs" variant="ghost" mt="5" ml="-2.5" asChild color="fg.muted">
             <Link to={`/?on=${pr.id}&view=map`}>
               See {pr.id} on the map <ArrowRight size={12} />
             </Link>

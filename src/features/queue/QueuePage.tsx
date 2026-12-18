@@ -605,7 +605,7 @@ function NextPanel({ q }: { q: Queue }) {
           merge it or change the requirements — each change is a new revision.
         </Text>
         {q.next.length > 0 && (
-          <Button size="xs" variant="ghost" mt="2" px="0" asChild color="fg.muted">
+          <Button size="xs" variant="ghost" mt="2" ml="-2.5" asChild color="fg.muted">
             <Link to="/?on=next&view=map">
               <MapIcon size={12} /> See it on the map
             </Link>
