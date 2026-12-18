@@ -98,10 +98,11 @@ export function RequirementList({
                 asChild
                 className="group"
                 px={{ base: '4', md: '6' }}
-                h="10"
+                h={m === shown[0] ? '10' : 'calc({sizes.10} + 1px)'}
                 gap="2.5"
                 position="sticky"
-                top="0"
+                // Stuck, its top border slides under the edge of the page header, which draws that line already.
+                top={m === shown[0] ? '0' : '-1px'}
                 bg="bg.subtle"
                 borderBottomWidth="1px"
                 borderTopWidth={m === shown[0] ? undefined : '1px'}
