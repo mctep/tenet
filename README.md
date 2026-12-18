@@ -54,7 +54,8 @@ The top bar shows where you are (`kardz › Risk`, `kardz › PR-43`); <kbd>Esc<
    it relies on.
 3. **Module with a change applied** (`#/m/risk?on=next`, `?on=PR-43`) — the same module with the picked requests
    or an open PR on top: added and modified requirements in place, word-level diffs, conflicts with main;
-   <kbd>n</kbd>/<kbd>p</kbd> walk through what changed, and **Only changed** above the list hides the rest.
+   <kbd>n</kbd>/<kbd>p</kbd> walk through what changed, and the list shows **only changed** requirements until you
+   ask for all.
 
 The branch switch next to the tabs (`main` / `picked requests` / `PR-43`) works on Main and on modules.
 

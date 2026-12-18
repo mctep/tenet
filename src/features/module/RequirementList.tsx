@@ -42,10 +42,13 @@ export function RequirementList({
   const onlyChanged = useUi((s) => s.onlyChanged)
   const setOnlyChanged = useUi((s) => s.setOnlyChanged)
   // Nothing changed here (main, or a module the change leaves alone): nothing to filter by, show everything.
-  const visible = onlyChanged && changed.length ? new Set(changed.map((r) => r.id)) : null
+  // The open requirement stays in the list even if unchanged: a link may have led to it.
+  const visible = onlyChanged && changed.length ? new Set([...changed.map((r) => r.id), selected]) : null
   const inSection = (m: Module, s: string) =>
     requirements.filter((r) => r.module === m.id && r.section === s && (!visible || visible.has(r.id)))
-  const shown = visible ? modules.filter((m) => changed.some((r) => r.module === m.id)) : modules
+  const shown = visible
+    ? modules.filter((m) => requirements.some((r) => r.module === m.id && visible.has(r.id)))
+    : modules
   const ordered = modules.flatMap((m) => m.sections.flatMap((s) => inSection(m, s)))
   const rowRefs = useRef<Record<string, HTMLDivElement | null>>({})
 

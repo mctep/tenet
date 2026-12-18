@@ -7,7 +7,7 @@ interface UiState {
   /** How Main was last looked at; `#/` without `?view=` opens it the same way. */
   mainView: 'list' | 'map'
   setMainView: (v: 'list' | 'map') => void
-  /** On a branch: lists show only what the change touches. Kept while you move between Main and modules. */
+  /** On a branch: lists show only what the change touches, which is what you came for. Kept while you move between Main and modules. */
   onlyChanged: boolean
   setOnlyChanged: (on: boolean) => void
   /** The module last opened. The map focuses it on return, so zooming out keeps your place. */
@@ -27,7 +27,7 @@ export const useUi = create<UiState>((set) => ({
   setPaletteOpen: (paletteOpen) => set({ paletteOpen }),
   mainView: 'list',
   setMainView: (mainView) => set({ mainView }),
-  onlyChanged: false,
+  onlyChanged: true,
   setOnlyChanged: (onlyChanged) => set({ onlyChanged }),
   lastModule: null,
   setLastModule: (lastModule) => set({ lastModule }),
