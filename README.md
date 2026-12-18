@@ -11,73 +11,47 @@ intent is kept as atomic requirements, linked to the words they came from and to
 them, you can understand a program and review a change by reading sentences, and drop to code only where it
 matters.
 
-React 19 · TypeScript · Chakra UI v3 · zustand · Vite. No backend, no LLM: **all data is synthetic** — a made-up
-shop for prepaid game cards called *kardz* (card brands are invented too).
+There is no backend and no LLM: **all data is synthetic** — a made-up shop for prepaid game cards called *kardz*
+(card brands are invented too).
 
-## How a change reaches main
+## The idea: GitHub, but for requirements
 
-Requirements first, code after. Nothing reaches main as code that nobody decided as a sentence. The app is laid
-out like a repository on a code host, with three tabs:
+The app works much like GitHub, except that you browse, pick and review requirements instead of code.
 
-- **Requirements** (`#/`) — main as it is: the requirements, which here play the part of the code you browse. Two
-  views of the same thing: a **map** of modules and how they rely on each other, and a **list** of every
-  requirement by module and section, with the one you pick open next to it (`#/?view=list`).
-- **Inbox** (`#/inbox`) — what waits to change main. It plays the part issues play on a code host, but
-  each request is already a requirement or a change to one.
-- **Pull requests** (`#/pulls`) — open ones and merged ones. Each is made from picked requests.
+- **Requirements** is the *Code* tab: what is merged into main and runs in production.
+- **Inbox** is what comes in: new requirements and changes to old ones, taken from intents — what people asked
+  agents for, in their own words. Problems found in main's code and your own edits land here too.
+- **Pull requests** are what was picked from the inbox to be merged. Agents write the code for it and run the
+  checks; a person reads the requirements and merges, or changes them and gets a new revision.
 
-1. **Inbox** — everything that waits: new requirements from agent sessions (under the whole intent they
-   came from), changes to old ones, problems found in main's code (drift, rules an agent read from the code),
-   and your own edits. Each is checked against main as it is today: conflicts, what it relies on, what relies
-   on it. You pick what goes into the next pull request and resolve conflicts while they are still sentences.
-   Unpicked requests keep waiting.
-2. **Pull request** (`#/pr/PR-43`) — agents write code and tests for exactly what was picked, then run
-   the checks: types, tests, every requirement has code, every requirement has a test, every changed line is
-   explained by a requirement. You decide: merge, or change the requirements. Rewording or dropping one
-   makes a new revision and the agents run again.
-3. **Merge** — the requirements, with their provenance, become main.
+So a change goes **intent → inbox → pull request → main**, and it is a sentence before it is code. Contradictions
+with main are found and settled in the inbox, before any code is written.
 
-## Zoom levels
+## Modules and features
 
-The top bar shows where you are (`kardz › Risk`, `kardz › PR-43`); <kbd>Esc</kbd> zooms out one level.
+Every requirement belongs to a feature, and every feature to a module:
 
-1. **Requirements** (`#/`) — the whole program. The map shows six modules in dependency layers: each card has one
-   cell per requirement, coloured by whether the code does it, and how much of the module's code some requirement
-   explains. The list reads like a module's: requirements by section, the picked one on the right, and until you
-   pick one, what is going on with main.
-2. **Module** (`#/m/risk`) — what the module promises (requirements by section), who stands behind each
-   requirement, the code that implements it, tests, what relies on what. The *Code* tab reads the
-   module's files through its requirements: every range is labelled, and lines no requirement explains are
-   hatched.
-   Opened from the map, it is a map too (`?view=map`): requirements framed by section, an arrow for each one that
-   relies on another, and other modules on the sides — on the left those that rely on this one, on the right those
-   it relies on.
-3. **Module with a change applied** (`#/m/risk?on=next`, `?on=PR-43`) — the same module with the picked requests
-   or an open PR on top: added and modified requirements in place, word-level diffs, conflicts with main;
-   <kbd>n</kbd>/<kbd>p</kbd> walk through what changed, and the list shows **only changed** requirements until you
-   ask for all.
+```
+kardz
+├─ Risk
+│  ├─ Scoring     RSK-1, RSK-2
+│  ├─ Holds       RSK-3, RSK-4
+│  └─ Blocking    RSK-5
+├─ Payments
+│  ├─ Authorization
+│  └─ Refunds
+└─ …
+```
 
-The branch switch next to the tabs (`main` / `picked requests` / `PR-43`) works on Requirements and on modules.
+That makes a tree to find your way around by, from the whole program down to one sentence and the code behind it.
+Each level can be seen in two ways:
 
-## Demo (≈5 minutes)
+- **Map** — what relies on what. Modules with lines between them; inside a module, requirements grouped by
+  feature, with arrows to each other and to other modules.
+- **List** — the same requirements to read one by one: who asked for it, in which words, and where it is in the code.
 
-1. **Requirements.** The map opens first. Click a module: its dependencies stay lit, with arrows to what it relies on.
-   Arrow keys move between modules; <kbd>Enter</kbd> or a double-click opens one. Inside, the same map goes
-   on one level down: requirements by section, with arrows to each other and to other modules.
-   **List** has the same requirements to read one by one, with <kbd>↑</kbd>/<kbd>↓</kbd>.
-2. **Inbox.** Two sessions wait: Maya's *instant delivery for returning buyers* and Jonas's
-   *self-service refunds*, plus findings in main's code. Pick all of Maya's. RSK-6 relies on ACC-3, which an
-   agent read from the code — confirm it in the same pull request. RSK-7 *“Orders from trusted buyers are never held”*
-   contradicts RSK-4 on main, which landed two days ago. Resolve it in words (three options, each a diff).
-   Under findings, settle PAY-3's drift: fix the code or reword. Leave Jonas's refunds for later.
-3. Switch Requirements to **picked requests**: Risk shows `+3` and a green edge — the change makes Risk depend on
-   Accounts. No code exists yet.
-4. **Create pull request.** Agents write code, checks run one by one. Tests are green, but *every change is
-   explained* fails: to make an end-to-end test pass, the agent let a code be revealed twice, which breaks
-   FUL-5. Forbid it (revision 2: the agent fixes the status page instead) or make it a requirement.
-5. **Change requirements**: reword RSK-7 or drop one; commit — revision 3, only that code is rewritten.
-6. **Merge.** Back on Requirements, main has the new requirements with provenance; Jonas's refunds still wait.
-7. <kbd>⌘K</kbd> anywhere — find a requirement, module, file or pull request by words, id or path.
+The same tree shows a change before it is merged: switch from `main` to a pull request, and its requirements
+appear in place, marked as added, changed or in conflict.
 
 ## Decisions, and why
 
@@ -103,7 +77,7 @@ stale on the first refactor; one derived from requirements can't. It also makes 
 architectural footprint visible: a new green edge means the change created a dependency.
 
 **A cell per requirement, not a number per module.** A count says “8 requirements”; a row of cells says
-“8 requirements in three sections, one untested, one unconfirmed, three added by this change” — in the same
+“8 requirements in three features, one untested, one unconfirmed, three added by this change” — in the same
 space, and every cell is hoverable and clickable. Density is the point of a professional tool.
 
 **“Code explained” instead of test coverage.** The share of meaningful lines (no imports, blank lines or
@@ -125,7 +99,7 @@ three resolutions, each a change of sentence shown as a diff. Siding with the ne
 on main — that becomes part of the PR too.
 
 **The human reviews requirements; machines check code.** The PR's checks include one tests can't do: every
-changed line must belong to a requirement in the PR. In the demo tests are green and this check fails. Each
+changed line must belong to a requirement in the PR. In the example project tests are green and this check fails. Each
 requirement carries its own diff, folded by default: open it where a check or a doubt points.
 
 **Code nobody asked for is a decision, not a comment.** Two ways out, both a new revision: forbid it (the agent
@@ -140,18 +114,6 @@ revision list says why each revision exists.
 is right — reword”; an inferred rule offers “yes, intended”. Both, and any hand edit of a requirement, go to
 the Inbox: main changes only through a PR.
 
-## Data model
-
-`src/domain/types.ts`. A `Module` has sections; a `Requirement` has `source` (stated / written / inferred — with the PR that described existing code),
-`check` (verified / untested / drift), `code` (anchored line ranges), `tests` and `dependsOn` (any module).
-A `Proposal` is a requirement change waiting to merge (added, modified, code fix, confirm), with its source and
-whether it needs code. A `PullRequest` holds proposals and `Revision`s, each with what the agents generated:
-hunks per requirement, tests, unexplained hunks and check results. The queue and merge logic is in
-`src/domain/merge.ts`; the agents are a deterministic stand-in in `src/mocks/agent.ts`.
-
-Code links are anchored by the text of the first line, not by line numbers, so the mock code can be edited
-without breaking links.
-
 ## Run
 
 ```bash
@@ -161,24 +123,4 @@ npm run dev
 
 `npm run build` · `npm run lint`
 
-State lives in memory: reload to start the demo over.
-
-## Structure
-
-```
-src/
-  domain/     types, labels, pure logic (edges, explained code, preview, queue, pull requests, merge)
-  mocks/      the kardz project: modules, source files, requirements, waiting sessions, the agents
-  store/      zustand workspace (main, queue, pull requests), branch view
-  theme/      Chakra system: tokens, semantic palettes (verified / untested / drift / inferred / conflict…)
-  ui/         primitives, requirement cells, code excerpt, diffs
-  layout/     top bar with breadcrumbs, repository tabs and branch switch, ⌘K
-  features/   map (Requirements: list and map), module (requirements, detail, code), queue (Inbox, conflicts),
-              pr (pull request list, checks, revisions)
-```
-
-## Not in this prototype
-
-Agent sessions as a browsable history, requirement history over time, splitting and merging modules,
-real agents, persistence. The model has room for each; the prototype goes deep on one path
-instead of wide.
+State lives in memory: reload to start over.
