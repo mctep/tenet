@@ -47,8 +47,8 @@ export const semanticColors = defineSemanticTokens.colors({
     code: m('{colors.ink.50}', '#050706'),
   },
   fg: {
-    DEFAULT: m('{colors.ink.900}', '#EDEDED'),
-    muted: m('{colors.ink.600}', '#A3AFA7'),
+    DEFAULT: m('{colors.ink.900}', '#CBD1CD'),
+    muted: m('{colors.ink.600}', '#98A49C'),
     subtle: m('{colors.ink.500}', '#6F7D74'),
   },
   border: {
