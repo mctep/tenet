@@ -81,10 +81,16 @@ export function ModulePage() {
         borderColor="border"
         flexShrink={0}
       >
-        <HStack gap="2" mb="1.5" color="fg.subtle">
-          <Eyebrow>{module.path}</Eyebrow>
-          <Text fontSize="xs">·</Text>
-          <Person name={module.owner} fontSize="xs" />
+        {/* As on the main page: the switch by the name, in the same place in both views. The row keeps its height on Code. */}
+        <HStack gap="4" mb="2" minH="8" wrap="wrap">
+          <HStack gap="2" color="fg.subtle">
+            <Eyebrow>{module.path}</Eyebrow>
+            <Text fontSize="xs">·</Text>
+            <Person name={module.owner} fontSize="xs" />
+          </HStack>
+          {shown !== 'code' && (
+            <ViewSwitch list={shown === 'list'} onChange={(list) => show(list ? 'list' : 'map')} />
+          )}
         </HStack>
         <Text as="h1" textStyle="h1">
           {module.name}
@@ -110,10 +116,6 @@ export function ModulePage() {
               explained
             </Count>
           </Tab>
-          <Box flex="1" />
-          {shown !== 'code' && (
-            <ViewSwitch list={shown === 'list'} onChange={(list) => show(list ? 'list' : 'map')} />
-          )}
         </HStack>
       </Box>
 
