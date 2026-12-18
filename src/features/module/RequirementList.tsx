@@ -82,11 +82,11 @@ export function RequirementList({
           borderBottomWidth="1px"
           borderColor="border"
         >
-          <FilterOption on={!visible} onClick={() => filter(false)} count={requirements.length}>
-            All
-          </FilterOption>
           <FilterOption on={!!visible} onClick={() => filter(true)} count={changed.length}>
             Only changed
+          </FilterOption>
+          <FilterOption on={!visible} onClick={() => filter(false)} count={requirements.length}>
+            All
           </FilterOption>
         </HStack>
       )}
