@@ -1,7 +1,8 @@
 import { defineSemanticTokens } from '@chakra-ui/react'
 
-type Mode = { base: string; _dark: string }
-const m = (base: string, dark: string): { value: Mode } => ({ value: { base, _dark: dark } })
+/** `_light`, not `base`: Chakra's defaults are set under `_light`, and would win over `base` in the light theme. */
+type Mode = { _light: string; _dark: string }
+const m = (light: string, dark: string): { value: Mode } => ({ value: { _light: light, _dark: dark } })
 
 /** Standard Chakra palette contract so `colorPalette="<name>"` works on built-in components. */
 function palette(name: string, light: { solid: string; fg: string }, dark: { solid: string; fg: string }) {
