@@ -179,7 +179,7 @@ function MainPanel() {
       )}
 
       <Box>
-        <Eyebrow mb="3">waiting in requests</Eyebrow>
+        <Eyebrow mb="3">waiting in the inbox</Eyebrow>
         {!q.all.length ? (
           <Text fontSize="sm" color="fg.muted">
             Nothing waits.
@@ -220,7 +220,7 @@ function MainPanel() {
                 </Button>
               )}
               <Button size="xs" asChild>
-                <Link to="/requests">
+                <Link to="/inbox">
                   {q.next.length ? `${q.next.length} picked — review` : 'Pick what goes next'} <ArrowRight size={12} />
                 </Link>
               </Button>
@@ -401,8 +401,8 @@ function ChangePanel({ view }: { view: ProjectView }) {
             </Stack>
           )}
           <Button size="sm" asChild w="full">
-            <Link to="/requests">
-              <GitPullRequestArrow size={14} /> Open Requests
+            <Link to="/inbox">
+              <GitPullRequestArrow size={14} /> Open Inbox
             </Link>
           </Button>
         </Box>

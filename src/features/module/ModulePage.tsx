@@ -307,8 +307,8 @@ function BranchBanner({ moduleId }: { moduleId: ModuleId }) {
         </HStack>
       )}
       <Button size="xs" asChild>
-        <Link to={pr ? `/pr/${pr.id}` : '/requests'}>
-          {pr ? `Open ${pr.id}` : 'Open Requests'} <ArrowRight size={12} />
+        <Link to={pr ? `/pr/${pr.id}` : '/inbox'}>
+          {pr ? `Open ${pr.id}` : 'Open Inbox'} <ArrowRight size={12} />
         </Link>
       </Button>
     </HStack>

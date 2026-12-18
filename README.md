@@ -19,14 +19,14 @@ shop for prepaid game cards called *kardz* (card brands are invented too).
 Requirements first, code after. Nothing reaches main as code that nobody decided as a sentence. The app is laid
 out like a repository on a code host, with three tabs:
 
-- **Code** (`#/`) — main as it is: the requirements, which here play the part of the code you browse. Two
+- **Main** (`#/`) — main as it is: the requirements, which here play the part of the code you browse. Two
   views of the same thing: a **map** of modules and how they rely on each other, and a **list** of every
   requirement by module and section (`#/?view=list`).
-- **Requests** (`#/requests`) — what waits to change main. It plays the part issues play on a code host, but
+- **Inbox** (`#/inbox`) — what waits to change main. It plays the part issues play on a code host, but
   each request is already a requirement or a change to one.
 - **Pull requests** (`#/pulls`) — open ones and merged ones. Each is made from picked requests.
 
-1. **Requests** — everything that waits: new requirements from agent sessions (under the whole intent they
+1. **Inbox** — everything that waits: new requirements from agent sessions (under the whole intent they
    came from), changes to old ones, problems found in main's code (drift, rules an agent read from the code),
    and your own edits. Each is checked against main as it is today: conflicts, what it relies on, what relies
    on it. You pick what goes into the next pull request and resolve conflicts while they are still sentences.
@@ -41,7 +41,7 @@ out like a repository on a code host, with three tabs:
 
 The top bar shows where you are (`kardz › Risk`, `kardz › PR-43`); <kbd>Esc</kbd> zooms out one level.
 
-1. **Code** (`#/`, map or list) — six modules in dependency layers. Each card shows one cell per requirement,
+1. **Main** (`#/`, map or list) — six modules in dependency layers. Each card shows one cell per requirement,
    coloured by whether the code does it, and how much of the module's code some requirement explains.
 2. **Module** (`#/m/risk`) — what the module promises (requirements by section), who stands behind each
    requirement, the code that implements it, tests, relations to other modules. The *Code* tab reads the
@@ -51,19 +51,19 @@ The top bar shows where you are (`kardz › Risk`, `kardz › PR-43`); <kbd>Esc<
    or an open PR on top: added and modified requirements in place, word-level diffs, conflicts with main;
    <kbd>n</kbd>/<kbd>p</kbd> walk through what changed.
 
-The branch switch next to the tabs (`main` / `picked requests` / `PR-43`) works on Code and on modules.
+The branch switch next to the tabs (`main` / `picked requests` / `PR-43`) works on Main and on modules.
 
 ## Demo (≈5 minutes)
 
 1. **Map.** Click a module: its dependencies stay lit, with arrows to what it relies on. Click a line
    between modules: it lists *which* requirements make the dependency, each a link to the requirement.
    Arrow keys move between modules; <kbd>Enter</kbd> or a double-click opens one.
-2. **Requests.** Two sessions wait: Maya's *instant delivery for returning buyers* and Jonas's
+2. **Inbox.** Two sessions wait: Maya's *instant delivery for returning buyers* and Jonas's
    *self-service refunds*, plus findings in main's code. Pick all of Maya's. RSK-6 relies on ACC-3, which an
    agent read from the code — confirm it in the same pull request. RSK-7 *“Orders from trusted buyers are never held”*
    contradicts RSK-4 on main, which landed two days ago. Resolve it in words (three options, each a diff).
    Under findings, settle PAY-3's drift: fix the code or reword. Leave Jonas's refunds for later.
-3. Switch Code to **picked requests**: Risk shows `+3` and a green edge — the change makes Risk depend on
+3. Switch Main to **picked requests**: Risk shows `+3` and a green edge — the change makes Risk depend on
    Accounts. No code exists yet.
 4. **Create pull request.** Agents write code, checks run one by one. Tests are green, but *every change is
    explained* fails: to make an end-to-end test pass, the agent let a code be revealed twice, which breaks
@@ -131,7 +131,7 @@ revision list says why each revision exists.
 
 **Things that only warn are not enough.** Drift offers “the requirement is right — fix the code” or “the code
 is right — reword”; an inferred rule offers “yes, intended”. Both, and any hand edit of a requirement, go to
-Requests: main changes only through a PR.
+the Inbox: main changes only through a PR.
 
 ## Data model
 
@@ -166,7 +166,7 @@ src/
   theme/      Chakra system: tokens, semantic palettes (verified / untested / drift / inferred / conflict…)
   ui/         primitives, requirement cells, code excerpt, diffs
   layout/     top bar with breadcrumbs, repository tabs and branch switch, ⌘K
-  features/   map (map and list), module (requirements, detail, code), queue (Requests, conflicts),
+  features/   map (map and list), module (requirements, detail, code), queue (Inbox, conflicts),
               pr (pull request list, checks, revisions)
 ```
 

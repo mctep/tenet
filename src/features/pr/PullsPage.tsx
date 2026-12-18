@@ -74,7 +74,7 @@ export function PullsPage() {
                 Pick requests and create one: agents write the code for what you picked.
               </Text>
               <Button size="sm" mt="4" asChild>
-                <Link to="/requests">Go to Requests</Link>
+                <Link to="/inbox">Go to Inbox</Link>
               </Button>
             </Box>
           )

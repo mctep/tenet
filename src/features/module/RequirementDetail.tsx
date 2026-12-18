@@ -56,7 +56,7 @@ export function RequirementDetail({ req, view }: { req: Requirement; view: Proje
               </>
             ) : (
               <>
-                <ReqId id={conflict.ours} />, waiting in Requests, contradicts this requirement.
+                <ReqId id={conflict.ours} />, waiting in the Inbox, contradicts this requirement.
               </>
             )}
           </Text>
@@ -64,7 +64,7 @@ export function RequirementDetail({ req, view }: { req: Requirement; view: Proje
             {conflict.example} No code exists yet: decide it in words before agents write any.
           </Text>
           <Button size="xs" mt="2.5" asChild>
-            <Link to={`/requests#conflict-${conflict.id}`}>Resolve in Requests</Link>
+            <Link to={`/inbox#conflict-${conflict.id}`}>Resolve in the Inbox</Link>
           </Button>
         </Callout>
       )}
@@ -201,7 +201,7 @@ function Wording({ req, before, editable }: { req: Requirement; before?: string;
             Cancel
           </Button>
           <Text fontSize="xs" color="fg.subtle">
-            ⌘↵ to save. It goes to Requests; main changes when its PR merges.
+            ⌘↵ to save. It goes to the Inbox; main changes when its PR merges.
           </Text>
         </HStack>
       </Box>
@@ -390,7 +390,7 @@ function DriftCallout({ req }: { req: Requirement }) {
             Undo
           </Button>
           <Button size="xs" variant="ghost" asChild>
-            <Link to="/requests">Open Requests</Link>
+            <Link to="/inbox">Open Inbox</Link>
           </Button>
         </HStack>
       ) : (
@@ -424,7 +424,7 @@ function QueuedNote({ id }: { id: string }) {
   if (!p) return null
   return (
     <Callout palette="modified" icon={<Pencil size={14} />}>
-      <Text fontWeight="500">Your new wording waits in Requests{picked ? '' : ' (not picked)'}.</Text>
+      <Text fontWeight="500">Your new wording waits in the Inbox{picked ? '' : ' (not picked)'}.</Text>
       <Text color="fg.muted" mt="1">
         <SentenceDiff before={p.before} after={p.after} />
       </Text>
@@ -435,7 +435,7 @@ function QueuedNote({ id }: { id: string }) {
           </Button>
         )}
         <Button size="xs" variant="ghost" asChild>
-          <Link to={`/requests#p-${p.id}`}>Open Requests</Link>
+          <Link to={`/inbox#p-${p.id}`}>Open Inbox</Link>
         </Button>
       </HStack>
     </Callout>

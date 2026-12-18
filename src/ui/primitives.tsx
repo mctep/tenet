@@ -81,7 +81,7 @@ export function ReqId({ id, link = true, ...rest }: { id: string; link?: boolean
         ? `/m/${module}?on=${inPr.id}&req=${id}`
         : picked
           ? `/m/${module}?on=${NEXT}&req=${id}`
-          : `/requests#p-${waiting!.id}`
+          : `/inbox#p-${waiting!.id}`
   const chip =
     link && href ? (
       <chakra.a css={recipe()} asChild {...rest}>

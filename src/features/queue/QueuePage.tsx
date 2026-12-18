@@ -50,7 +50,7 @@ export function QueuePage() {
             {PROJECT.repo} · waiting for {PROJECT.main}
           </Eyebrow>
           <Text as="h1" textStyle="h1">
-            Requests
+            Inbox
           </Text>
           <Text color="fg.muted" textStyle="body" mt="1" maxW="46rem">
             New requirements and changes to old ones, from what people asked agents for, from your edits and from

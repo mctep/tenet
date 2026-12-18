@@ -72,9 +72,9 @@ export function CommandPalette() {
         key: 'next',
         group: 'Changes',
         icon: <GitPullRequestArrow size={14} />,
-        title: 'Requests',
+        title: 'Inbox',
         detail: 'queue waiting requirements findings',
-        to: '/requests',
+        to: '/inbox',
       },
       ...prs
         .filter((p) => p.status === 'open')

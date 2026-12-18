@@ -1,5 +1,5 @@
 import { Box, Flex, HStack, Text } from '@chakra-ui/react'
-import { ChevronRight, Code2, GitBranch, GitPullRequest, Inbox, Search } from 'lucide-react'
+import { Boxes, ChevronRight, GitBranch, GitPullRequest, Inbox, Search } from 'lucide-react'
 import { useEffect } from 'react'
 import { Link, Outlet, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { ColorModeButton } from '../components/ui/color-mode'
@@ -119,7 +119,7 @@ function Breadcrumbs() {
 }
 
 /**
- * Repository tabs, as on a code host: Code is main as it is (map or list), Requests is what people asked for
+ * Repository tabs, as on a code host: Main is main as it is (map or list), Inbox is what people asked for
  * and what was found in the code, waiting to be picked, Pull requests is what agents built from the picks.
  */
 function RepoTabs() {
@@ -129,8 +129,8 @@ function RepoTabs() {
   const path = location.pathname
   const waiting = new Set(q.all.map((p) => p.reqId)).size
   const tabs = [
-    { to: '/', label: 'Code', icon: <Code2 size={15} />, active: path === '/' || path.startsWith('/m/'), count: null },
-    { to: '/requests', label: 'Requests', icon: <Inbox size={15} />, active: path === '/requests', count: waiting },
+    { to: '/', label: 'Main', icon: <Boxes size={15} />, active: path === '/' || path.startsWith('/m/'), count: null },
+    { to: '/inbox', label: 'Inbox', icon: <Inbox size={15} />, active: path === '/inbox', count: waiting },
     {
       to: '/pulls',
       label: 'Pull requests',
@@ -260,7 +260,7 @@ function useEscapeZoomsOut() {
       const params = new URLSearchParams(location.search)
       const parts = location.pathname.split('/').filter(Boolean)
       if (parts[0] === 'pr') navigate('/pulls')
-      else if (parts[0] === 'requests' || parts[0] === 'pulls') navigate('/')
+      else if (parts[0] === 'inbox' || parts[0] === 'pulls') navigate('/')
       else if (parts[0] === 'm') {
         const on = params.get('on')
         navigate(on ? `/?on=${on}` : '/')
