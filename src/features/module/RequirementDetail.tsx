@@ -71,7 +71,9 @@ export function RequirementDetail({ req, view }: { req: Requirement; view: Proje
 
       {unexplained.map((u) => (
         <Callout key={u.hunkId} palette="drift" icon={<AlertTriangle size={14} />}>
-          <Text fontWeight="500">{view.change!.id} also changes this behaviour, and no one asked for it.</Text>
+          <Text fontWeight="500">
+            {view.change!.id} also changes this behaviour, and no one asked for it.
+          </Text>
           <Text color="fg.muted" mt="1">
             {u.behaviour}
           </Text>
@@ -101,7 +103,10 @@ export function RequirementDetail({ req, view }: { req: Requirement; view: Proje
             </Stack>
           ) : (
             <Text fontSize="sm" color="fg.muted">
-              No code change in {view.change!.id}: {rc.label === 'confirmed' || rc.label === 'reworded' ? 'only the wording changes.' : 'the code already does this.'}
+              No code change in {view.change!.id}:{' '}
+              {rc.label === 'confirmed' || rc.label === 'reworded'
+                ? 'only the wording changes.'
+                : 'the code already does this.'}
             </Text>
           )
         ) : req.code.length ? (
@@ -110,7 +115,11 @@ export function RequirementDetail({ req, view }: { req: Requirement; view: Proje
               <CodeExcerpt
                 key={i}
                 codeRef={c}
-                to={to(`/m/${fileByPath[c.file]?.module ?? req.module}`, { view: 'code', file: c.file, req: req.id })}
+                to={to(`/m/${fileByPath[c.file]?.module ?? req.module}`, {
+                  view: 'code',
+                  file: c.file,
+                  req: req.id,
+                })}
               />
             ))}
           </Stack>
@@ -209,7 +218,10 @@ function Wording({ req, before, editable }: { req: Requirement; before?: string;
   function save() {
     proposeEdit(req.id, draft.trim())
     setEditing(false)
-    toaster.create({ title: `${req.id}: new wording queued`, description: 'Picked for the next pull request.' })
+    toaster.create({
+      title: `${req.id}: new wording queued`,
+      description: 'Picked for the next pull request.',
+    })
   }
   return (
     <HStack align="flex-start" gap="2" className="group">
@@ -237,12 +249,22 @@ function SessionIntent({ id, session }: { id: string; session: Session & { ask: 
   const link = useBranchLink()
   const parts = new Map<string, string>()
   const moduleOf = new Map<string, string>()
-  for (const r of [...requirements, ...waiting.map((p) => ({ id: p.reqId, module: p.module, source: p.source }))])
+  for (const r of [
+    ...requirements,
+    ...waiting.map((p) => ({ id: p.reqId, module: p.module, source: p.source })),
+  ])
     if (r.source.kind === 'stated' && r.source.sessionId === session.id && !parts.has(r.id)) {
       parts.set(r.id, r.source.quote)
       moduleOf.set(r.id, r.module)
     }
-  const ask: Ask = { sessionId: session.id, author: session.author, agent: session.agent, title: session.title, ask: session.ask, at: session.at }
+  const ask: Ask = {
+    sessionId: session.id,
+    author: session.author,
+    agent: session.agent,
+    title: session.title,
+    ask: session.ask,
+    at: session.at,
+  }
   return (
     <IntentText
       ask={ask}
@@ -289,8 +311,8 @@ function SourceBlock({ id, source, canConfirm }: { id: string; source: Source; c
     )
   return (
     <Box layerStyle="card" borderStyle="dashed" borderColor="inferred.solid" p="3.5">
-      <HStack gap="2" fontSize="sm" mb="1.5">
-        <Person name={source.agent} />
+      <HStack gap="2" fontSize="sm" mb="1.5" align="flex-start">
+        <Person name={source.agent} flexShrink={0} />
         <Text color="fg.muted">
           {source.describedIn
             ? `described code already on main, ${fmtDate(source.at)}. It says what the code does; nobody has said it is intended.`
@@ -299,11 +321,13 @@ function SourceBlock({ id, source, canConfirm }: { id: string; source: Source; c
       </HStack>
       <ReqText text={source.basis} fontSize="sm" color="fg.muted" />
       {source.describedIn === DESCRIBE_PR.id && (
-        <HStack mt="2" gap="1.5" fontSize="xs" color="fg.subtle" wrap="wrap">
-          <GitMerge size={12} />
+        <HStack mt="2" gap="1.5" fontSize="xs" color="fg.subtle" align="flex-start">
+          <Box flexShrink={0} pt="0.5">
+            <GitMerge size={12} />
+          </Box>
           <Text>
-            Landed in {DESCRIBE_PR.id} “{DESCRIBE_PR.title}”, merged by {DESCRIBE_PR.mergedBy}: no code changed, the
-            merge only accepted that the words match the code.
+            Landed in {DESCRIBE_PR.id} “{DESCRIBE_PR.title}”, merged by {DESCRIBE_PR.mergedBy}: no code
+            changed, the merge only accepted that the words match the code.
           </Text>
         </HStack>
       )}
@@ -322,7 +346,10 @@ function SourceBlock({ id, source, canConfirm }: { id: string; source: Source; c
               size="xs"
               onClick={() => {
                 pick(`confirm:${id}`, true)
-                toaster.create({ title: `${id}: confirmation queued`, description: 'Picked for the next pull request.' })
+                toaster.create({
+                  title: `${id}: confirmation queued`,
+                  description: 'Picked for the next pull request.',
+                })
               }}
             >
               <Check size={12} /> Yes, this is intended
@@ -400,7 +427,11 @@ function DriftCallout({ req }: { req: Requirement }) {
               The requirement is right — fix the code
             </Button>
             {req.codeWording && (
-              <Button size="xs" variant="outline" onClick={() => choose(`reword:${req.id}`, 'rewording queued')}>
+              <Button
+                size="xs"
+                variant="outline"
+                onClick={() => choose(`reword:${req.id}`, 'rewording queued')}
+              >
                 The code is right — reword
               </Button>
             )}
@@ -451,7 +482,15 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   )
 }
 
-function Callout({ palette, icon, children }: { palette: string; icon: React.ReactNode; children: React.ReactNode }) {
+function Callout({
+  palette,
+  icon,
+  children,
+}: {
+  palette: string
+  icon: React.ReactNode
+  children: React.ReactNode
+}) {
   return (
     <HStack
       align="flex-start"

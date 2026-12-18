@@ -1,5 +1,14 @@
 import { Box, Button, Flex, HStack, Stack, Text, Textarea } from '@chakra-ui/react'
-import { AlertTriangle, ArrowRight, CircleDashed, CornerDownRight, GitPullRequestCreate, Map as MapIcon, Pencil, Swords } from 'lucide-react'
+import {
+  AlertTriangle,
+  ArrowRight,
+  CircleDashed,
+  CornerDownRight,
+  GitPullRequestCreate,
+  Map as MapIcon,
+  Pencil,
+  Swords,
+} from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { toaster } from '../../components/ui/toaster'
@@ -35,7 +44,9 @@ export function QueuePage() {
     el?.focus({ preventScroll: true })
   }, [location.hash])
 
-  const asks = ASKS.map((a) => ({ ask: a, items: q.all.filter((p) => p.origin === a.sessionId) })).filter((g) => g.items.length)
+  const asks = ASKS.map((a) => ({ ask: a, items: q.all.filter((p) => p.origin === a.sessionId) })).filter(
+    (g) => g.items.length,
+  )
   const edits = q.all.filter((p) => p.origin === 'edit')
   const findings = q.all.filter((p) => p.origin === 'finding')
   const drift = [...new Set(findings.filter((p) => p.kind === 'fix').map((p) => p.reqId))]
@@ -53,13 +64,14 @@ export function QueuePage() {
             Inbox
           </Text>
           <Text color="fg.muted" textStyle="body" mt="1" maxW="46rem">
-            New requirements and changes to old ones, from what people asked agents for, from your edits and from
-            problems found in main’s code — all checked against main as it is today. Pick what goes into the next pull
-            request; agents write code only for what you pick. The rest keeps waiting here.
+            New requirements and changes to old ones, from what people asked agents for, from your edits and
+            from problems found in main’s code — all checked against main as it is today. Pick what goes into
+            the next pull request; agents write code only for what you pick. The rest keeps waiting here.
           </Text>
           <Text fontSize="sm" color="fg.subtle" mt="3">
-            {fromAsks} from {asks.length} session{asks.length === 1 ? '' : 's'} · {drift.length + inferred.length} found in
-            main’s code{edits.length ? ` · ${edits.length} your edit${edits.length === 1 ? '' : 's'}` : ''}
+            {fromAsks} from {asks.length} session{asks.length === 1 ? '' : 's'} ·{' '}
+            {drift.length + inferred.length} found in main’s code
+            {edits.length ? ` · ${edits.length} your edit${edits.length === 1 ? '' : 's'}` : ''}
           </Text>
         </Box>
 
@@ -69,7 +81,10 @@ export function QueuePage() {
           ))}
 
           {edits.length > 0 && (
-            <Group title="Your edits on main" hint="Wording you changed by hand. Code catches up in the pull request.">
+            <Group
+              title="Your edits on main"
+              hint="Wording you changed by hand. Code catches up in the pull request."
+            >
               <Stack gap="0" layerStyle="card" overflow="hidden">
                 {edits.map((p) => (
                   <ProposalRow key={p.id} p={p} q={q} />
@@ -89,7 +104,14 @@ export function QueuePage() {
                 ))}
                 {inferred.length > 0 && (
                   <Box layerStyle="card" overflow="hidden">
-                    <HStack px="4" py="2.5" gap="2" bg="bg.subtle" borderBottomWidth="1px" borderColor="border">
+                    <HStack
+                      px="4"
+                      py="2.5"
+                      gap="2"
+                      bg="bg.subtle"
+                      borderBottomWidth="1px"
+                      borderColor="border"
+                    >
                       <Box color="inferred.fg">
                         <CircleDashed size={14} />
                       </Box>
@@ -185,13 +207,16 @@ function AskGroup({ ask, items, q }: { ask: (typeof ASKS)[number]; items: Propos
           <IntentHeader ask={ask} />
           <IntentText
             ask={ask}
-            parts={items.flatMap((p) => (p.source.kind === 'stated' ? [{ reqId: p.reqId, quote: p.source.quote }] : []))}
+            parts={items.flatMap((p) =>
+              p.source.kind === 'stated' ? [{ reqId: p.reqId, quote: p.source.quote }] : [],
+            )}
             active={active}
             onActive={setActive}
             faded={new Set(items.filter((p) => !included.has(p.id)).map((p) => p.reqId))}
             onPick={(reqId) => {
               const p = items.find((x) => x.reqId === reqId)
-              if (p) document.getElementById(`p-${p.id}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+              if (p)
+                document.getElementById(`p-${p.id}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
             }}
           />
         </Box>
@@ -270,7 +295,13 @@ function ProposalRow({
               {moduleById[p.module].name} · {p.section}
             </Text>
             <Box flex="1" />
-            <Text fontSize="2xs" fontFamily="mono" color="fg.subtle" textTransform="uppercase" letterSpacing="caps">
+            <Text
+              fontSize="2xs"
+              fontFamily="mono"
+              color="fg.subtle"
+              textTransform="uppercase"
+              letterSpacing="caps"
+            >
               {p.needsCode ? 'needs code' : 'wording only'}
             </Text>
           </HStack>
@@ -335,7 +366,15 @@ function ProposalRow({
                   : `Reworded to resolve ${conflict?.id}.`}
               </Text>
               {q.decisions.wording[p.id] !== undefined && (
-                <Button size="2xs" variant="plain" px="0" h="auto" color="fg.subtle" textDecoration="underline" onClick={() => setWording(p.id, null)}>
+                <Button
+                  size="2xs"
+                  variant="plain"
+                  px="0"
+                  h="auto"
+                  color="fg.subtle"
+                  textDecoration="underline"
+                  onClick={() => setWording(p.id, null)}
+                >
                   Undo
                 </Button>
               )}
@@ -363,8 +402,8 @@ function ProposalRow({
                   <HStack key={i} gap="1.5" color="conflict.fg" align="baseline">
                     <Swords size={12} />
                     <Text>
-                      Contradicts <ReqId id={n.conflict.theirs} />, which landed on main {ago(n.conflict.landedAt)}. Pick
-                      it to resolve.
+                      Contradicts <ReqId id={n.conflict.theirs} />, which landed on main{' '}
+                      {ago(n.conflict.landedAt)}. Pick it to resolve.
                     </Text>
                   </HStack>
                 )
@@ -402,19 +441,23 @@ function ReliesOnInferred({ reqId, proposalId, q }: { reqId: string; proposalId?
   const pick = useWorkspace((s) => s.pick)
   const taken = proposalId && q.included.some((p) => p.id === proposalId)
   return (
-    <HStack gap="1.5" color="inferred.fg" align="baseline" wrap="wrap">
-      <CircleDashed size={12} />
-      <Text>
-        Relies on <ReqId id={reqId} />, which an agent inferred and nobody confirmed.
-      </Text>
-      {proposalId &&
-        (taken ? (
-          <Text color="fg.subtle">Its confirmation goes in this merge.</Text>
-        ) : (
-          <Button size="2xs" variant="outline" onClick={() => pick(proposalId, true)}>
-            Confirm {reqId} in the same pull request
-          </Button>
-        ))}
+    <HStack gap="1.5" color="inferred.fg" align="baseline">
+      <Box flexShrink={0}>
+        <CircleDashed size={12} />
+      </Box>
+      <HStack gap="1.5" align="baseline" wrap="wrap">
+        <Text>
+          Relies on <ReqId id={reqId} />, which an agent inferred and nobody confirmed.
+        </Text>
+        {proposalId &&
+          (taken ? (
+            <Text color="fg.subtle">Its confirmation goes in this merge.</Text>
+          ) : (
+            <Button size="2xs" variant="outline" onClick={() => pick(proposalId, true)}>
+              Confirm {reqId} in the same pull request
+            </Button>
+          ))}
+      </HStack>
     </HStack>
   )
 }
@@ -427,7 +470,15 @@ function DriftFinding({ reqId, q }: { reqId: string; q: Queue }) {
   const options = q.all.filter((p) => p.reqId === reqId && p.origin === 'finding')
   return (
     <Box layerStyle="card" overflow="hidden" id={`p-drift-${reqId}`}>
-      <HStack px="4" py="3" gap="2.5" align="flex-start" bg="drift.subtle" borderBottomWidth="1px" borderColor="drift.muted">
+      <HStack
+        px="4"
+        py="3"
+        gap="2.5"
+        align="flex-start"
+        bg="drift.subtle"
+        borderBottomWidth="1px"
+        borderColor="drift.muted"
+      >
         <Box color="drift.fg" mt="0.5">
           <AlertTriangle size={14} />
         </Box>
@@ -447,11 +498,27 @@ function DriftFinding({ reqId, q }: { reqId: string; q: Queue }) {
         {options.map((p) => {
           const on = q.included.some((x) => x.id === p.id)
           return (
-            <HStack key={p.id} px="4" py="3" gap="3" align="flex-start" bg={on ? 'bg.selected' : undefined} borderTopWidth="1px" borderColor="border" _first={{ borderTopWidth: 0 }}>
-              <Tick checked={on} onChange={() => pick(p.id, !on)} label={p.kind === 'fix' ? `Fix the code for ${reqId}` : `Reword ${reqId}`} />
+            <HStack
+              key={p.id}
+              px="4"
+              py="3"
+              gap="3"
+              align="flex-start"
+              bg={on ? 'bg.selected' : undefined}
+              borderTopWidth="1px"
+              borderColor="border"
+              _first={{ borderTopWidth: 0 }}
+            >
+              <Tick
+                checked={on}
+                onChange={() => pick(p.id, !on)}
+                label={p.kind === 'fix' ? `Fix the code for ${reqId}` : `Reword ${reqId}`}
+              />
               <Box flex="1">
                 <Text fontSize="sm" fontWeight="500">
-                  {p.kind === 'fix' ? 'The requirement is right — bring the code back' : 'The code is right — reword the requirement'}
+                  {p.kind === 'fix'
+                    ? 'The requirement is right — bring the code back'
+                    : 'The code is right — reword the requirement'}
                 </Text>
                 <Text fontSize="sm" color="fg.muted" mt="0.5">
                   {p.kind === 'fix' ? (
@@ -461,7 +528,13 @@ function DriftFinding({ reqId, q }: { reqId: string; q: Queue }) {
                   )}
                 </Text>
               </Box>
-              <Text fontSize="2xs" fontFamily="mono" color="fg.subtle" textTransform="uppercase" letterSpacing="caps">
+              <Text
+                fontSize="2xs"
+                fontFamily="mono"
+                color="fg.subtle"
+                textTransform="uppercase"
+                letterSpacing="caps"
+              >
                 {p.needsCode ? 'needs code' : 'wording only'}
               </Text>
             </HStack>
@@ -483,7 +556,15 @@ function InPullRequests() {
         {prs.map((pr) => {
           const rev = latest(pr)
           return (
-            <HStack key={pr.id} asChild layerStyle="card" px="4" py="3" gap="3" _hover={{ borderColor: 'border.emphasized' }}>
+            <HStack
+              key={pr.id}
+              asChild
+              layerStyle="card"
+              px="4"
+              py="3"
+              gap="3"
+              _hover={{ borderColor: 'border.emphasized' }}
+            >
               <Link to={`/pr/${pr.id}`}>
                 <Text fontFamily="mono" fontSize="sm" color="fg.subtle">
                   {pr.id}
@@ -492,7 +573,8 @@ function InPullRequests() {
                   {pr.title}
                 </Text>
                 <Text fontSize="xs" color="fg.subtle">
-                  {pr.proposals.length} requirement changes · {rev.phase === 'ready' ? 'waiting for review' : 'agents at work'}
+                  {pr.proposals.length} requirement changes ·{' '}
+                  {rev.phase === 'ready' ? 'waiting for review' : 'agents at work'}
                 </Text>
                 <ArrowRight size={12} />
               </Link>
@@ -517,7 +599,10 @@ function NextPanel({ q }: { q: Queue }) {
   const create = () => {
     const id = createPr()
     if (!id) return
-    toaster.create({ title: `${id} opened`, description: 'Agents are writing code for the picked requirements.' })
+    toaster.create({
+      title: `${id} opened`,
+      description: 'Agents are writing code for the picked requirements.',
+    })
     navigate(`/pr/${id}`)
   }
 
@@ -539,7 +624,16 @@ function NextPanel({ q }: { q: Queue }) {
             </Text>
             <Stack gap="0.5" mt="3">
               {[...fp.entries()].map(([m, f]) => (
-                <HStack key={m} asChild justify="space-between" px="2.5" py="1.5" mx="-2.5" borderRadius="l2" _hover={{ bg: 'bg.muted' }}>
+                <HStack
+                  key={m}
+                  asChild
+                  justify="space-between"
+                  px="2.5"
+                  py="1.5"
+                  mx="-2.5"
+                  borderRadius="l2"
+                  _hover={{ bg: 'bg.muted' }}
+                >
                   <Link to={`/m/${m}?on=next`}>
                     <Text fontSize="sm">{moduleById[m].name}</Text>
                     <HStack gap="2">
@@ -601,8 +695,8 @@ function NextPanel({ q }: { q: Queue }) {
           <GitPullRequestCreate size={14} /> Create pull request
         </Button>
         <Text fontSize="xs" color="fg.subtle" mt="3" lineHeight="1.5">
-          Agents write the code and tests for these requirements and run every check. You review the result and either
-          merge it or change the requirements — each change is a new revision.
+          Agents write the code and tests for these requirements and run every check. You review the result
+          and either merge it or change the requirements — each change is a new revision.
         </Text>
         {q.next.length > 0 && (
           <Button size="xs" variant="ghost" mt="2" ml="-2.5" asChild color="fg.muted">
