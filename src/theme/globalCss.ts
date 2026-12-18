@@ -10,4 +10,5 @@ export const globalCss = defineGlobalStyles({
   },
   '::selection': { bg: 'brand.muted', color: 'brand.fg' },
   'code, kbd, pre': { fontFamily: 'mono' },
+  'button:not(:disabled)': { cursor: 'pointer' },
 })
