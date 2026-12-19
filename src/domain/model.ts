@@ -152,7 +152,10 @@ export function previewChange(
       if (rc.after && rc.after !== existing.text) before[rc.reqId] = existing.text
       if (rc.after) existing.text = rc.after
       existing.source = rc.source
-      if (rc.tests.length) existing.tests = rc.tests
+      if (rc.tests.length) {
+        existing.tests = rc.tests
+        existing.check = rc.tests.every((t) => t.status === 'pass') ? 'verified' : 'drift'
+      }
     } else {
       out = [
         ...out,

@@ -1,5 +1,14 @@
 import { Box, Button, HStack, Stack, Text, Textarea } from '@chakra-ui/react'
-import { AlertTriangle, Check, CircleCheck, CircleX, GitMerge, Pencil, Swords } from 'lucide-react'
+import {
+  AlertTriangle,
+  Check,
+  CircleCheck,
+  CircleX,
+  FlaskConicalOff,
+  GitMerge,
+  Pencil,
+  Swords,
+} from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { toaster } from '../../components/ui/toaster'
@@ -21,6 +30,8 @@ export function RequirementDetail({ req, view }: { req: Requirement; view: Proje
   const to = useBranchLink()
   const mark = view.marks[req.id]
   const rc = view.change?.reqChanges.find((x) => x.reqId === req.id)
+  // Confirming or testing leaves the code as it is, so before there is a PR main's code is the answer.
+  const codeStays = !view.pr && ['confirmed', 'reworded', 'test added'].includes(rc?.label ?? '')
   const conflict = view.change?.conflicts.find((c) => c.ours === req.id || c.theirs === req.id)
   const unexplained = view.change?.unexplained.filter((u) => u.touches === req.id) ?? []
   const all = view.requirements
@@ -86,16 +97,22 @@ export function RequirementDetail({ req, view }: { req: Requirement; view: Proje
 
       {req.check === 'drift' && req.driftNote && !view.change && <DriftCallout req={req} />}
 
+      {req.check === 'untested' && req.source.kind !== 'inferred' && !view.change && (
+        <UntestedCallout id={req.id} />
+      )}
+
       <Section title="who stands behind it">
-        <SourceBlock id={req.id} source={req.source} canConfirm={!view.change} />
+        <SourceBlock id={req.id} source={req.source} check={req.check} canConfirm={!view.change} />
       </Section>
 
-      <Section title={rc ? (view.pr ? `code in ${view.pr.id}` : 'code') : 'where it is in the code'}>
-        {rc && !view.pr ? (
+      <Section
+        title={rc && !codeStays ? (view.pr ? `code in ${view.pr.id}` : 'code') : 'where it is in the code'}
+      >
+        {rc && !view.pr && !codeStays ? (
           <Text fontSize="sm" color="fg.muted">
             Not written yet. Agents write it when the picked requests become a pull request.
           </Text>
-        ) : rc ? (
+        ) : rc && !codeStays ? (
           rc.hunkIds.length ? (
             <Stack gap="3">
               {rc.hunkIds.map((h) => (
@@ -278,7 +295,17 @@ function SessionIntent({ id, session }: { id: string; session: Session & { ask: 
   )
 }
 
-function SourceBlock({ id, source, canConfirm }: { id: string; source: Source; canConfirm: boolean }) {
+function SourceBlock({
+  id,
+  source,
+  check,
+  canConfirm,
+}: {
+  id: string
+  source: Source
+  check: Requirement['check']
+  canConfirm: boolean
+}) {
   const pick = useWorkspace((s) => s.pick)
   const queued = useQueue().included.some((p) => p.id === `confirm:${id}`)
   if (source.kind === 'stated') {
@@ -357,7 +384,8 @@ function SourceBlock({ id, source, canConfirm }: { id: string; source: Source; c
               <Check size={12} /> Yes, this is intended
             </Button>
             <Text fontSize="xs" color="fg.subtle">
-              Not what you want? Reword it above.
+              {check === 'untested' && 'An agent also writes a test for it. '}Not what you want? Reword it
+              above.
             </Text>
           </HStack>
         ))}
@@ -392,6 +420,53 @@ function RelList({ label, list, self }: { label: string; list: Requirement[]; se
         ))}
       </Stack>
     </Box>
+  )
+}
+
+/** People decided it, so there is nothing to confirm: what is missing is a proof, and an agent can write it. */
+function UntestedCallout({ id }: { id: string }) {
+  const pick = useWorkspace((s) => s.pick)
+  const q = useQueue()
+  const test = `test:${id}`
+  // Gone from the queue: an open pull request already carries it.
+  if (!q.all.some((p) => p.id === test)) return null
+  const picked = q.included.some((p) => p.id === test)
+  return (
+    <Callout palette="untested" icon={<FlaskConicalOff size={14} />}>
+      <Text fontWeight="500">No test proves the code does this.</Text>
+      {picked ? (
+        <HStack mt="2.5" gap="2" fontSize="sm" wrap="wrap">
+          <Text>Picked for the next pull request: an agent writes a test.</Text>
+          <Button size="xs" variant="ghost" onClick={() => pick(test, false)}>
+            Undo
+          </Button>
+          <Button size="xs" variant="ghost" asChild>
+            <Link to="/inbox">Open Inbox</Link>
+          </Button>
+        </HStack>
+      ) : (
+        <>
+          <Text color="fg.muted" mt="1">
+            An agent can write one; the code and the wording stay. If the test fails, you decide which side is
+            right.
+          </Text>
+          <Button
+            size="xs"
+            variant="outline"
+            mt="3"
+            onClick={() => {
+              pick(test, true)
+              toaster.create({
+                title: `${id}: test queued`,
+                description: 'Picked for the next pull request.',
+              })
+            }}
+          >
+            Write a test
+          </Button>
+        </>
+      )}
+    </Callout>
   )
 }
 

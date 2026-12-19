@@ -1,4 +1,4 @@
-import type { Check, SourceKind } from './types'
+import type { Check, Proposal, SourceKind } from './types'
 
 export const CHECK_LABEL: Record<Check, string> = {
   verified: 'Verified',
@@ -30,3 +30,7 @@ export const SOURCE_HINT: Record<SourceKind, string> = {
   written: 'A person wrote or edited this requirement by hand.',
   inferred: 'An agent derived this from code. Nobody has confirmed it is intended.',
 }
+
+/** What agents have to write for a change. */
+export const needsLabel = (p: Proposal) =>
+  p.needsCode ? 'needs code' : p.needsTest ? (p.kind === 'modified' ? 'updates its test' : 'needs a test') : 'wording only'

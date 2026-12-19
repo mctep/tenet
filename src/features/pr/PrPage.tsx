@@ -19,7 +19,7 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router'
 import { toaster } from '../../components/ui/toaster'
 import { canMerge, latest, withDependents } from '../../domain/merge'
-import type { CheckRun, Proposal, PullRequest, Revision, UnexplainedHunk } from '../../domain/types'
+import type { CheckRun, FailingTest, Proposal, PullRequest, Revision, UnexplainedHunk } from '../../domain/types'
 import { REVEAL_CAPTURE_WORDING } from '../../mocks/agent'
 import { ASK_PROPOSALS, ASKS } from '../../mocks/queue'
 import { moduleById } from '../../mocks/project'
@@ -40,11 +40,14 @@ export function PrPage() {
   const location = useLocation()
 
   useEffect(() => {
-    if (!location.hash) return
+    if (!location.hash) {
+      window.scrollTo(0, 0)
+      return
+    }
     const el = document.getElementById(location.hash.slice(1))
     el?.scrollIntoView({ block: 'start', behavior: 'smooth' })
     el?.focus({ preventScroll: true })
-  }, [location.hash])
+  }, [prId, location.hash])
 
   if (!pr) return <Navigate to="/pulls" replace />
   if (pr.status === 'merged')
@@ -117,7 +120,7 @@ function OpenPr({ pr }: { pr: PullRequest }) {
               {sources.map((s) => (s.startsWith('S-') ? `session ${s}` : s === 'finding' ? 'findings' : s === 'edit' ? 'hand edits' : s === 'conflict' ? 'a conflict resolution' : 'review')).join(', ')}
             </Text>
           </HStack>
-          <Pipeline rev={rev} />
+          <Pipeline pr={pr} rev={rev} />
         </Box>
 
         <Box px={{ base: '4', md: '8' }} py="6" maxW="60rem">
@@ -244,14 +247,14 @@ function SectionHeader({ n, title, children }: { n: number; title: string; child
 }
 
 /** Requirements fixed → agents write code → checks → your decision. */
-function Pipeline({ rev }: { rev: Revision }) {
+function Pipeline({ pr, rev }: { pr: PullRequest; rev: Revision }) {
   const writeTotal = Math.max(1, rev.rewritten.length)
   const checkTotal = rev.result.checks.length
   const fails = rev.result.checks.filter((c) => c.status === 'fail').length
   const steps: { label: string; state: 'done' | 'active' | 'todo'; detail?: string }[] = [
     { label: 'Requirements', state: 'done', detail: `revision ${rev.n}` },
     {
-      label: 'Agents write code',
+      label: pr.proposals.some((p) => p.needsTest) && !pr.proposals.some((p) => p.needsCode) ? 'Agents write tests' : 'Agents write code',
       state: rev.phase === 'writing' ? 'active' : 'done',
       detail: rev.phase === 'writing' ? `${rev.step}/${writeTotal}` : `${rev.rewritten.length} rewritten`,
     },
@@ -566,10 +569,53 @@ function Checks({ pr, rev }: { pr: PullRequest; rev: Revision }) {
             {state === 'fail' &&
               c.id === 'explained' &&
               rev.result.unexplained.map((u) => <UnexplainedDecisionCard key={u.hunkId} pr={pr} rev={rev} u={u} />)}
+            {state === 'fail' &&
+              c.id === 'tests' &&
+              rev.result.failing.map((f) => <FailingTestCard key={f.reqId} pr={pr} f={f} />)}
           </Box>
         )
       })}
     </Stack>
+  )
+}
+
+/** A new test found that main's code does not keep the requirement. The same two ways out as for drift, as a new revision. */
+function FailingTestCard({ pr, f }: { pr: PullRequest; f: FailingTest }) {
+  const settle = useWorkspace((s) => s.settleFailing)
+  const p = pr.proposals.find((x) => x.reqId === f.reqId)
+  if (!p) return null
+  return (
+    <Box mx="4" mb="4" ml="11" layerStyle="card" borderColor="drift.muted" overflow="hidden">
+      <HStack px="4" py="3" gap="2.5" align="flex-start" bg="drift.subtle">
+        <Box color="drift.fg" mt="0.5">
+          <AlertTriangle size={15} />
+        </Box>
+        <Box flex="1" fontSize="sm">
+          <HStack gap="2" align="baseline">
+            <ReqId id={f.reqId} flexShrink={0} />
+            <Text fontWeight="500">{p.after}</Text>
+          </HStack>
+          <HStack gap="1.5" mt="1.5" color="conflict.fg" fontSize="xs">
+            <CircleX size={12} />
+            <Text>{f.test}</Text>
+          </HStack>
+          <ReqText text={f.note} color="fg.muted" mt="1.5" />
+        </Box>
+      </HStack>
+      <Stack px="4" py="3" gap="2">
+        <HStack gap="2" wrap="wrap">
+          <Button size="xs" onClick={() => settle(pr.id, f.reqId, 'requirement')}>
+            The requirement is right — fix the code
+          </Button>
+          <Button size="xs" variant="outline" onClick={() => settle(pr.id, f.reqId, 'code')}>
+            The code is right — reword
+          </Button>
+        </HStack>
+        <Text fontSize="xs" color="fg.subtle">
+          Rewording gives: <SentenceDiff before={p.after} after={f.codeWording} />
+        </Text>
+      </Stack>
+    </Box>
   )
 }
 
@@ -655,7 +701,7 @@ function ReqCode({ p, rev, stale }: { p: Proposal; rev: Revision; stale: boolean
     return (
       <HStack id={`code-${p.reqId}`} mt="3" gap="2" fontSize="xs" color="fg.muted">
         <Spinner size="xs" />
-        <Text>{idx === rev.step ? 'Agent is writing the code…' : 'Waiting for an agent…'}</Text>
+        <Text>{idx === rev.step ? p.needsTest ? 'Agent is writing the test…' : 'Agent is writing the code…' : 'Waiting for an agent…'}</Text>
       </HStack>
     )
   if (!code) return null
@@ -670,8 +716,8 @@ function ReqCode({ p, rev, stale }: { p: Proposal; rev: Revision; stale: boolean
       {code.tests.length ? (
         code.tests.map((t) => (
           <HStack key={t.name} gap="1">
-            {t.status === 'pass' ? <CircleCheck size={12} color="var(--chakra-colors-verified-fg)" /> : <CircleX size={12} />}
-            <Text>{t.name}</Text>
+            {t.status === 'pass' ? <CircleCheck size={12} color="var(--chakra-colors-verified-fg)" /> : <CircleX size={12} color="var(--chakra-colors-conflict-fg)" />}
+            <Text color={t.status === 'fail' ? 'conflict.fg' : undefined}>{t.name}</Text>
           </HStack>
         ))
       ) : (
@@ -703,8 +749,8 @@ function ReqCode({ p, rev, stale }: { p: Proposal; rev: Revision; stale: boolean
         </HStack>
       ) : (
         <HStack gap="3" fontSize="xs" color="fg.subtle" wrap="wrap">
-          <Text>{p.needsCode ? 'No code change: the code on main already does this.' : 'Wording only: no code.'}</Text>
-          {p.needsCode && tests}
+          <Text>{p.needsCode || p.needsTest ? 'No code change: the code on main already does this.' : 'Wording only: no code.'}</Text>
+          {tests}
         </HStack>
       )}
       {stale && hunks.length > 0 && (
@@ -764,7 +810,7 @@ function DecisionHint({ pr, rev, staged }: { pr: PullRequest; rev: Revision; sta
             onClick={() => document.getElementById(`check-${c.id}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' })}
           >
             <Box boxSize="1.5" borderRadius="full" bg="conflict.solid" flexShrink={0} />
-            <Text>{c.label}: failed. Decide what the code may do.</Text>
+            <Text>{c.label}: failed. {c.id === 'tests' ? 'Decide which is right, the requirement or the code.' : 'Decide what the code may do.'}</Text>
           </HStack>
         ))}
       </Stack>

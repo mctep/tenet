@@ -10,6 +10,7 @@ const KIND: Record<ProposalKind | 'reworded', { label: string; palette: string }
   reworded: { label: 'reworded', palette: 'modified' },
   fix: { label: 'code fix', palette: 'drift' },
   confirm: { label: 'confirm', palette: 'inferred' },
+  test: { label: 'test', palette: 'untested' },
 }
 
 /** What a requirement change does: added, modified, code fix, confirm. */

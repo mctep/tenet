@@ -44,6 +44,8 @@ interface WorkspaceState {
   /** Change the PR's requirements: reword some, drop some. Makes a new revision. */
   revisePr: (prId: string, change: { wording: Record<string, string>; drop: string[] }) => void
   decideUnexplained: (prId: string, hunkId: string, d: UnexplainedDecision) => void
+  /** A new test failed on main's code: bring the code to the requirement, or reword it to what the code does. */
+  settleFailing: (prId: string, reqId: string, right: 'requirement' | 'code') => void
   mergePr: (prId: string) => void
   reset: () => void
 }
@@ -165,7 +167,7 @@ export const useWorkspace = create<WorkspaceState>((set, get) => {
         plan.next,
         {},
         `Opened from ${plan.next.length} requirement change${plan.next.length === 1 ? '' : 's'}`,
-        plan.next.filter((p) => p.needsCode).map((p) => p.reqId),
+        plan.next.filter((p) => p.needsCode || p.needsTest).map((p) => p.reqId),
       )
       return id
     },
@@ -217,6 +219,26 @@ export const useWorkspace = create<WorkspaceState>((set, get) => {
         needsCode: true,
       }
       startRevision(prId, [...pr.proposals, capture], decisions, 'FUL-5 widened: a code can be shown again within 10 minutes', ['FUL-5'])
+    },
+
+    settleFailing: (prId, reqId, right) => {
+      const pr = get().prs.find((p) => p.id === prId)
+      const f = pr && latest(pr).result.failing.find((x) => x.reqId === reqId)
+      if (!pr || !f) return
+      const proposals = pr.proposals.map((p): Proposal =>
+        p.reqId !== reqId
+          ? p
+          : right === 'requirement'
+            ? { ...p, kind: 'fix', needsCode: true, needsTest: false }
+            : {
+                ...p,
+                kind: 'modified',
+                after: f.codeWording,
+                source: { kind: 'written', author: ME, at: TODAY, note: `Reworded in ${prId}: its new test failed, and the code was right.` },
+              },
+      )
+      const reason = right === 'requirement' ? `${reqId} is right: the agent fixes the code` : `The code is right: ${reqId} reworded`
+      startRevision(prId, proposals, pr.decisions, reason, [reqId])
     },
 
     mergePr: (prId) => {

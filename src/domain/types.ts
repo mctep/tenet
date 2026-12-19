@@ -171,6 +171,16 @@ export interface UnexplainedHunk {
   agentNote?: string
 }
 
+/** A new test for code already on main that did not pass: nobody knew the code does something else. */
+export interface FailingTest {
+  reqId: string
+  test: string
+  /** What the code does instead, in words. */
+  note: string
+  /** The code's behaviour worded as a requirement: what it becomes if the code is right. */
+  codeWording: string
+}
+
 /**
  * Main with some requirement changes applied: the next merge being assembled (`id: 'next'`, no code yet)
  * or an open pull request (code written by agents). The map and module pages read both the same way.
@@ -205,8 +215,10 @@ export type ProposalKind =
   | 'modified'
   /** Drift: the requirement is right, the code must come back to it. Wording stays. */
   | 'fix'
-  /** An inferred requirement becomes a person's decision. Wording stays, no code. */
+  /** An inferred requirement becomes a person's decision. Wording and code stay; it gets a test if it has none. */
   | 'confirm'
+  /** People decided it, no test proves it. An agent writes one; wording and code stay. */
+  | 'test'
 
 /**
  * A requirement change waiting for the next merge. It has no code: code is written only after
@@ -228,6 +240,8 @@ export interface Proposal {
   origin: string
   /** False when only the wording changes and the code already does it. */
   needsCode: boolean
+  /** The code stays, but an agent writes a test for it. */
+  needsTest?: boolean
 }
 
 // ── Pull requests ────────────────────────────────────────────────────────
@@ -248,6 +262,7 @@ export interface Generated {
   code: Record<string, { hunkIds: string[]; tests: TestRef[] }>
   hunks: Hunk[]
   unexplained: UnexplainedHunk[]
+  failing: FailingTest[]
   checks: CheckRun[]
   /** Tests on main that still run, for the count. */
   existingTests: number

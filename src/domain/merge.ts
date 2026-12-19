@@ -36,6 +36,8 @@ const written = (who: string, at: string, note: string): Source => ({ kind: 'wri
 /**
  * Findings in main's code, each turned into the proposal that would settle it.
  * Drift has two: the requirement is right (fix the code) or the code is right (reword). Inferred has one: confirm.
+ * No test has one: write it. An inferred requirement is confirmed first: a green test on a rule nobody chose
+ * would make a guess look settled.
  */
 export function findingProposals(requirements: Requirement[], who: string, at: string): Proposal[] {
   const out: Proposal[] = []
@@ -51,6 +53,8 @@ export function findingProposals(requirements: Requirement[], who: string, at: s
           after: r.codeWording,
           source: written(who, at, 'Reworded to match the code: the code was right.'),
           needsCode: false,
+          // Its test still expects the old behaviour.
+          needsTest: true,
         })
     }
     if (r.source.kind === 'inferred')
@@ -61,6 +65,17 @@ export function findingProposals(requirements: Requirement[], who: string, at: s
         after: r.text,
         source: written(who, at, 'Confirmed: this is intended.'),
         needsCode: false,
+        needsTest: r.check === 'untested',
+      })
+    else if (r.check === 'untested')
+      out.push({
+        ...base,
+        id: `test:${r.id}`,
+        kind: 'test',
+        after: r.text,
+        source: r.source,
+        needsCode: false,
+        needsTest: true,
       })
   }
   return out
@@ -209,6 +224,7 @@ export const PROPOSAL_LABEL: Record<Proposal['kind'], string | undefined> = {
   modified: undefined,
   fix: 'code fix',
   confirm: 'confirmed',
+  test: 'test added',
 }
 
 /** A set of proposals as a change on top of main, so the map and the module pages can show it. */
@@ -270,9 +286,11 @@ export function withDependents(proposals: Proposal[], reqId: string): string[] {
 /** A title from where the requirements came from. */
 export function prTitle(proposals: Proposal[], askTitle: (sessionId: string) => string | undefined): string {
   const asks = [...new Set(proposals.map((p) => askTitle(p.origin)).filter(Boolean))] as string[]
-  const rest = proposals.filter((p) => !askTitle(p.origin) && p.origin !== 'conflict').length
+  const tests = proposals.filter((p) => p.kind === 'test').map((p) => p.reqId)
+  const rest = proposals.filter((p) => !askTitle(p.origin) && p.origin !== 'conflict' && p.kind !== 'test').length
   const parts = [...asks]
   if (rest) parts.push(`${rest} fix${rest === 1 ? '' : 'es'} from findings`)
+  if (tests.length) parts.push(`Test${tests.length === 1 ? '' : 's'} for ${tests.join(', ')}`)
   return parts.join(' · ') || 'Requirement changes'
 }
 
@@ -302,23 +320,20 @@ export function mergePullRequest(requirements: Requirement[], pr: PullRequest, w
       })
       continue
     }
-    const reworded = existing.check === 'drift' && p.kind === 'modified' && !p.needsCode
-    const tests = reworded
-      ? existing.tests.map((t) => ({ name: t.name.replace(/\$\d+/, p.after.match(/\$\d+/)?.[0] ?? '$'), status: 'pass' as const }))
-      : code?.tests.length
-        ? code.tests
-        : existing.tests
+    const tests = code?.tests.length ? code.tests : existing.tests
     const what =
       p.kind === 'fix'
         ? `code brought back to the requirement in ${pr.id}`
         : p.kind === 'confirm'
-          ? `confirmed as intended in ${pr.id}`
-          : `changed in ${pr.id}`
+          ? `confirmed as intended${p.needsTest && tests.length ? ', with a test,' : ''} in ${pr.id}`
+          : p.kind === 'test'
+            ? `test added in ${pr.id}`
+            : `changed in ${pr.id}`
     Object.assign(existing, {
       text: p.after,
       source,
       tests,
-      check: p.kind === 'confirm' ? existing.check : tests.length && tests.every((t) => t.status === 'pass') ? 'verified' : 'untested',
+      check: p.kind === 'confirm' && !p.needsTest ? existing.check : tests.length && tests.every((t) => t.status === 'pass') ? 'verified' : 'untested',
       driftNote: undefined,
       codeWording: undefined,
       fixRequested: undefined,

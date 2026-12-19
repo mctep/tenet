@@ -4,6 +4,7 @@ import {
   ArrowRight,
   CircleDashed,
   CornerDownRight,
+  FlaskConicalOff,
   GitPullRequestCreate,
   Map as MapIcon,
   Pencil,
@@ -12,6 +13,7 @@ import {
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { toaster } from '../../components/ui/toaster'
+import { needsLabel } from '../../domain/labels'
 import { asChange, effective, latest, notesFor } from '../../domain/merge'
 import { changeFootprint } from '../../domain/model'
 import type { Proposal } from '../../domain/types'
@@ -51,6 +53,7 @@ export function QueuePage() {
   const findings = q.all.filter((p) => p.origin === 'finding')
   const drift = [...new Set(findings.filter((p) => p.kind === 'fix').map((p) => p.reqId))]
   const inferred = findings.filter((p) => p.kind === 'confirm')
+  const untested = findings.filter((p) => p.kind === 'test')
   const fromAsks = asks.reduce((n, g) => n + g.items.length, 0)
 
   return (
@@ -70,7 +73,7 @@ export function QueuePage() {
           </Text>
           <Text fontSize="sm" color="fg.subtle" mt="3">
             {fromAsks} from {asks.length} session{asks.length === 1 ? '' : 's'} ·{' '}
-            {drift.length + inferred.length} found in main’s code
+            {drift.length + inferred.length + untested.length} found in main’s code
             {edits.length ? ` · ${edits.length} your edit${edits.length === 1 ? '' : 's'}` : ''}
           </Text>
         </Box>
@@ -93,39 +96,34 @@ export function QueuePage() {
             </Group>
           )}
 
-          {(drift.length > 0 || inferred.length > 0) && (
+          {(drift.length > 0 || inferred.length > 0 || untested.length > 0) && (
             <Group
               title="Found in main’s code"
-              hint="Not asked for by anyone: the code and its requirements disagree, or an agent wrote down a rule the code follows and nobody chose. Each is settled by a change you can pick."
+              hint="Where the code and the requirements don’t meet: they disagree, the code follows a rule nobody chose, or no test proves it does what people decided. Each is settled by a change you can pick."
             >
               <Stack gap="3">
                 {drift.map((id) => (
                   <DriftFinding key={id} reqId={id} q={q} />
                 ))}
                 {inferred.length > 0 && (
-                  <Box layerStyle="card" overflow="hidden">
-                    <HStack
-                      px="4"
-                      py="2.5"
-                      gap="2"
-                      bg="bg.subtle"
-                      borderBottomWidth="1px"
-                      borderColor="border"
-                    >
-                      <Box color="inferred.fg">
-                        <CircleDashed size={14} />
-                      </Box>
-                      <Text fontSize="sm" fontWeight="500">
-                        Read from main’s code by an agent, nobody confirmed
-                      </Text>
-                      <Text fontSize="xs" color="fg.subtle">
-                        · confirming changes no code
-                      </Text>
-                    </HStack>
-                    {inferred.map((p) => (
-                      <ProposalRow key={p.id} p={p} q={q} compact />
-                    ))}
-                  </Box>
+                  <FindingList
+                    icon={<CircleDashed size={14} />}
+                    color="inferred.fg"
+                    title="Read from main’s code by an agent, nobody confirmed"
+                    hint="confirming adds a test, code stays"
+                    items={inferred}
+                    q={q}
+                  />
+                )}
+                {untested.length > 0 && (
+                  <FindingList
+                    icon={<FlaskConicalOff size={14} />}
+                    color="untested.fg"
+                    title="Decided by people, no test proves the code does it"
+                    hint="an agent writes a test, code stays"
+                    items={untested}
+                    q={q}
+                  />
                 )}
               </Stack>
             </Group>
@@ -171,6 +169,40 @@ function Group({ title, hint, children }: { title: string; hint: string; childre
         {hint}
       </Text>
       {children}
+    </Box>
+  )
+}
+
+/** Findings of one kind, each settled by a single pick. */
+function FindingList({
+  icon,
+  color,
+  title,
+  hint,
+  items,
+  q,
+}: {
+  icon: React.ReactNode
+  color: string
+  title: string
+  hint: string
+  items: Proposal[]
+  q: Queue
+}) {
+  return (
+    <Box layerStyle="card" overflow="hidden">
+      <HStack px="4" py="2.5" gap="2" bg="bg.subtle" borderBottomWidth="1px" borderColor="border">
+        <Box color={color}>{icon}</Box>
+        <Text fontSize="sm" fontWeight="500">
+          {title}
+        </Text>
+        <Text fontSize="xs" color="fg.subtle">
+          · {hint}
+        </Text>
+      </HStack>
+      {items.map((p) => (
+        <ProposalRow key={p.id} p={p} q={q} compact />
+      ))}
     </Box>
   )
 }
@@ -306,7 +338,7 @@ function ProposalRow({
               textTransform="uppercase"
               letterSpacing="caps"
             >
-              {p.needsCode ? 'needs code' : 'wording only'}
+              {needsLabel(p)}
             </Text>
           </HStack>
 
@@ -539,7 +571,7 @@ function DriftFinding({ reqId, q }: { reqId: string; q: Queue }) {
                 textTransform="uppercase"
                 letterSpacing="caps"
               >
-                {p.needsCode ? 'needs code' : 'wording only'}
+                {needsLabel(p)}
               </Text>
             </HStack>
           )
@@ -597,7 +629,13 @@ function NextPanel({ q }: { q: Queue }) {
   const change = asChange('next', 'Picked requests', '', q.next, undefined, q.open)
   const fp = changeFootprint(change)
   const withCode = q.next.filter((p) => p.needsCode).length
-  const wordingOnly = q.next.length - withCode
+  const testsOnly = q.next.filter((p) => !p.needsCode && p.needsTest).length
+  const wordingOnly = q.next.length - withCode - testsOnly
+  const writes = [
+    withCode && `code for ${withCode}`,
+    testsOnly && `tests for ${testsOnly}`,
+    wordingOnly && `wording only for ${wordingOnly}`,
+  ].filter(Boolean)
   const ready = q.next.length > 0 && q.open.length === 0
 
   const create = () => {
@@ -605,7 +643,7 @@ function NextPanel({ q }: { q: Queue }) {
     if (!id) return
     toaster.create({
       title: `${id} opened`,
-      description: 'Agents are writing code for the picked requirements.',
+      description: 'Agents are at work on the picked requirements.',
     })
     navigate(`/pr/${id}`)
   }
@@ -622,8 +660,7 @@ function NextPanel({ q }: { q: Queue }) {
               </Text>
               <Text as="span" color="fg.muted">
                 {' '}
-                · code for {withCode}
-                {wordingOnly ? `, wording only for ${wordingOnly}` : ''}
+                · {writes.join(', ')}
               </Text>
             </Text>
             <Stack gap="0.5" mt="3">

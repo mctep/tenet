@@ -111,8 +111,9 @@ only the affected code. Dropping a requirement drops what relies on it, and it g
 revision list says why each revision exists.
 
 **Things that only warn are not enough.** Drift offers “the requirement is right — fix the code” or “the code
-is right — reword”; an inferred rule offers “yes, intended”. Both, and any hand edit of a requirement, go to
-the Inbox: main changes only through a PR.
+is right — reword”; an inferred rule offers “yes, intended”; a requirement with no test offers “write a test”. If
+that test fails, it found a drift nobody knew about, and the PR asks which side is right. All of them, and any
+hand edit of a requirement, go to the Inbox: main changes only through a PR.
 
 ## Run
 
