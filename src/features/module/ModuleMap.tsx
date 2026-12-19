@@ -7,6 +7,7 @@ import { MODULES } from '../../mocks/project'
 import type { ProjectView } from '../../store/view'
 import { SentenceDiff } from '../../ui/Diff'
 import { CheckTag, Eyebrow, Kbd, ReqText, SourceMark, useBranchLink } from '../../ui/primitives'
+import { useSettled } from '../../ui/useSettled'
 import { useRequirementKeys } from './useRequirementKeys'
 
 type Rect = { x: number; y: number; w: number; h: number }
@@ -37,7 +38,7 @@ export function ModuleMap({
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
   const link = useBranchLink()
-  const [hover, setHover] = useState<string[] | null>(null)
+  const [hover, setHover] = useSettled<string[]>()
 
   const ordered = useMemo(
     () =>

@@ -8,7 +8,7 @@ import {
   GitPullRequestArrow,
   Swords,
 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { latest } from '../../domain/merge'
 import { changedInOrder, changeFootprint } from '../../domain/model'
@@ -32,6 +32,7 @@ import {
 import { PrStatus } from '../../ui/PrStatus'
 import { CellLegend } from '../../ui/ReqCells'
 import { ViewSwitch } from '../../ui/ViewSwitch'
+import { useSettled } from '../../ui/useSettled'
 import { RequirementDetail } from '../module/RequirementDetail'
 import { RequirementList } from '../module/RequirementList'
 import { ModuleGraph } from './ModuleGraph'
@@ -181,7 +182,7 @@ function ListView({ view, viewSwitch }: { view: ProjectView; viewSwitch: React.R
 }
 
 function MapView({ view, viewSwitch }: { view: ProjectView; viewSwitch: React.ReactNode }) {
-  const [focus, setFocus] = useState<ModuleId | null>(null)
+  const [focus, setFocus] = useSettled<ModuleId>()
   return (
     <Flex direction={{ base: 'column', xl: 'row' }} minH="inherit">
       <Box
