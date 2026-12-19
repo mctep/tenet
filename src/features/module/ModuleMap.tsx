@@ -335,7 +335,7 @@ export function ModuleMap({
 
         <HStack justify="center" pt="6" gap="3" color="fg.subtle" fontSize="xs">
           <HStack gap="1">
-            <Kbd>↑↓</Kbd>
+            <Kbd keys="↑↓" />
             <Text>move</Text>
           </HStack>
           <HStack gap="1">

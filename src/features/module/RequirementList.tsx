@@ -231,7 +231,7 @@ export function RequirementList({
       </Box>
       <HStack px={{ base: '4', md: '6' }} pt="5" gap="3" color="fg.subtle" fontSize="xs">
         <HStack gap="1">
-          <Kbd>↑↓</Kbd>
+          <Kbd keys="↑↓" />
           <Text>move</Text>
         </HStack>
         {changed.length > 0 && (

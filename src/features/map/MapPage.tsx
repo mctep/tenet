@@ -216,7 +216,7 @@ function MapView({ view, viewSwitch }: { view: ProjectView; viewSwitch: React.Re
               py="1.5"
             >
               <HStack gap="1">
-                <Kbd>←↑↓→</Kbd>
+                <Kbd keys="←↑↓→" />
                 <Text>move</Text>
               </HStack>
               <HStack gap="1">

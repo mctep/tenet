@@ -205,7 +205,8 @@ export function Person({
   )
 }
 
-export function Kbd({ children }: { children: ReactNode }) {
+/** A key. `keys`: several single-character keys in one frame, spaced so that each can be told apart. */
+export function Kbd({ children, keys }: { children?: ReactNode; keys?: string }) {
   return (
     <Box
       as="kbd"
@@ -218,8 +219,9 @@ export function Kbd({ children }: { children: ReactNode }) {
       color="fg.subtle"
       lineHeight="1.125rem"
       whiteSpace="nowrap"
+      {...(keys && { display: 'inline-flex', gap: '1' })}
     >
-      {children}
+      {keys ? [...keys].map((k) => <span key={k}>{k}</span>) : children}
     </Box>
   )
 }
